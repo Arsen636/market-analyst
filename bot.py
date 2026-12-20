@@ -129,6 +129,7 @@ dp = Dispatcher(storage=MemoryStorage())
 # 4. FSM СОСТОЯНИЯ И ПАРСИНГ ЖИВЫХ ДАННЫХ
 # ----------------------------------------------------------------------
 class AnalystState(StatesGroup):
+    waiting_for_region = State()
     waiting_for_idea = State()
     waiting_for_niche_params = State()
     waiting_for_custdev_topic = State()
@@ -136,7 +137,8 @@ class AnalystState(StatesGroup):
 def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
     try:
         pytrend = TrendReq(hl='ru-RU', tz=360, timeout=(5, 10))
-        pytrend.build_payload([keyword], cat=0, timeframe='today 12-m', geo=geo)
+        geo_param = geo if geo != "CIS" else ""
+        pytrend.build_payload([keyword], cat=0, timeframe='today 12-m', geo=geo_param)
         df = pytrend.interest_over_time()
 
         if not df.empty and keyword in df.columns:
@@ -144,8 +146,9 @@ def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
             avg_score = int(df[keyword].mean())
             max_score = df[keyword].max()
             trend_direction = "растущий" if recent_score > avg_score else "стабильный/падающий"
+            geo_name = geo if geo else "Мир/СНГ"
             return (
-                f"Google Trends ({geo}): "
+                f"Google Trends ({geo_name}): "
                 f"Интерес за месяц: {recent_score}/100, "
                 f"Средний за год: {avg_score}/100 (Пик: {max_score}/100), "
                 f"Динамика: {trend_direction}."
@@ -154,11 +157,12 @@ def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
         logging.warning(f"Google Trends API Error: {e}")
     return "Google Trends: Анализ динамики спроса сформирован на основе нейромодели."
 
-def fetch_live_web_search(query: str) -> str:
+def fetch_live_web_search(query: str, country_name: str = "Казахстан") -> str:
     try:
         results_text = []
         with DDGS() as ddgs:
-            results = list(ddgs.text(f"{query} отзывы цена конкуренты", region='wt-wt', max_results=4))
+            search_query = f"{query} {country_name} отзывы цена конкуренты"
+            results = list(ddgs.text(search_query, region='wt-wt', max_results=4))
             for res in results:
                 title = res.get('title', '')
                 snippet = res.get('body', '')
@@ -173,10 +177,11 @@ SYSTEM_VALIDATE_PROMPT = """
 Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
 ТРЕБОВАНИЯ К СТИЛЮ И ФОРМАТИРОВАНИЮ:
-1. Пиши лаконично, ёмко, строго по делу, без "воды" и без дублирования терминов на английском языке в скобках (не используй "(Social Listening)", "(Unit Economics)", "(Price)", "Productized Service" и т.д.).
-2. НЕ используй декоративные спецсимволы (---, ###, `), а также эмодзи (🔍, 📱, 💬, 📈, 🧪, 🎯).
-3. Используй стандартные лаконичные аббревиатуры: CAC, MRR, COGS, JTBD, MVP, РК, СНГ.
-4. Не делай лишних пустых строк — сохраняй компактную структуру текста.
+1. Пиши лаконично, ёмко, строго по делу, без "воды" и без дублирования терминов на английском языке в скобках.
+2. НЕ используй декоративные спецсимволы (---, ###, `), а также эмодзи.
+3. Используй стандартные лаконичные аббревиатуры: CAC, MRR, COGS, JTBD, MVP.
+4. Рассчитывай финансовые показатели, ценники и юнит-экономику строго в УКАЗАННОЙ ВАЛЮТЕ выбранного региона.
+5. Не делай лишних пустых строк — сохраняй компактную структуру текста.
 
 СТРУКТУРА ОТЧЕТА:
 
@@ -200,7 +205,7 @@ SYSTEM_VALIDATE_PROMPT = """
 - Маржинальность (%) и чистая прибыль со 100 продаж.
 - Стоимость привлечения (CAC).
 
-5. ПЛАН СУХОГО ТЕСТА (MVP за 5-10 тыс. ₸)
+5. ПЛАН СУХОГО ТЕСТА (MVP)
 - 1 продающий оффер (Заголовок + Текст).
 - План проведения теста за 24 часа.
 
@@ -213,7 +218,7 @@ SYSTEM_VALIDATE_PROMPT = """
 
 SYSTEM_NICHE_PROMPT = """
 Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
-На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в KZT/USD.
+На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
 Пиши лаконично, без эмодзи, без дублирования на английском языке и без лишних Markdown-разделителей.
 """
 
@@ -283,6 +288,14 @@ def get_main_keyboard():
         [InlineKeyboardButton(text="📝 Сценарий CustDev-интервью", callback_data="mode_custdev_script")]
     ])
 
+def get_region_keyboard():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇰🇿 Казахстан (KZT)", callback_data="region_KZ_KZT_Казахстан")],
+        [InlineKeyboardButton(text="🇷🇺 Россия (RUB)", callback_data="region_RU_RUB_Россия")],
+        [InlineKeyboardButton(text="🇺🇿 Узбекистан (UZS/USD)", callback_data="region_UZ_UZS_Узбекистан")],
+        [InlineKeyboardButton(text="🌍 Весь СНГ (USD)", callback_data="region_CIS_USD_СНГ")]
+    ])
+
 async def show_paywall(message: types.Message, user_id: int):
     clean_admin = ADMIN_USERNAME.replace('@', '').strip()
     domain = "t.me"
@@ -308,8 +321,8 @@ async def show_paywall(message: types.Message, user_id: int):
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     welcome_text = (
-        "🚀 **Приветствуем в AI Market Analyst v2.0!**\n\n"
-        "Ваш персональный ИИ-маркетолог и продуктовый аналитик с поддержкой живого парсинга Google Trends и веб-поиска.\n"
+        "🚀 **Приветствуем в AI Market Analyst v2.1!**\n\n"
+        "Ваш персональный ИИ-маркетолог и продуктовый аналитик с поддержкой мультирегионального анализа спроса и живого веб-поиска.\n"
         "Выберите нужное действие из меню ниже:"
     )
     await message.answer(welcome_text, reply_markup=get_main_keyboard(), parse_mode="Markdown")
@@ -345,11 +358,28 @@ async def start_validation(callback: types.CallbackQuery, state: FSMContext):
         await show_paywall(callback.message, user_id)
         return
 
-    await state.set_state(AnalystState.waiting_for_idea)
     await callback.answer()
     await callback.message.answer(
-        "💡 **Опишите вашу бизнес-идею в 1-2 предложениях.**\n\n"
-        "Например: *«Сервис автоматической проверки эссе к IELTS»* или *«Доставка ПП-обедов в офисы Астаны»*.",
+        "🌍 **Выберите регион и валюту анализа вашей бизнес-идеи:**",
+        reply_markup=get_region_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@dp.callback_query(F.data.startswith("region_"))
+async def select_region(callback: types.CallbackQuery, state: FSMContext):
+    parts = callback.data.split("_")
+    geo_code = parts[1]
+    currency = parts[2]
+    country_name = parts[3]
+
+    await state.update_data(geo=geo_code, currency=currency, country_name=country_name)
+    await state.set_state(AnalystState.waiting_for_idea)
+    await callback.answer()
+
+    await callback.message.answer(
+        f"📍 **Выбран регион:** {country_name} ({currency})\n\n"
+        "💡 **Опишите вашу бизнес-идею в 1-2 предложениях.**\n"
+        "Например: *«Сервис автоматической проверки эссе к IELTS»* или *«Доставка ПП-обедов в офисы»*.",
         parse_mode="Markdown"
     )
 
@@ -358,12 +388,24 @@ async def process_idea(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     user_idea = message.text.strip()
 
-    wait_msg = await message.answer("⏳ **Подключаемся к Google Trends и сканируем сеть... Это займет 10-15 секунд...**", parse_mode="Markdown")
+    data = await state.get_data()
+    geo_code = data.get("geo", "KZ")
+    currency = data.get("currency", "KZT")
+    country_name = data.get("country_name", "Казахстан")
 
-    trends_info = await asyncio.to_thread(fetch_google_trends, user_idea, "KZ")
-    web_info = await asyncio.to_thread(fetch_live_web_search, user_idea)
+    wait_msg = await message.answer(f"⏳ **Подключаемся к Google Trends ({country_name}) и сканируем сеть... Занимает 10-15 сек...**", parse_mode="Markdown")
 
-    live_context = f"\n\n--- РЕАЛЬНЫЕ ЖИВЫЕ ДАННЫЕ ИЗ СЕТИ ---\n{trends_info}\n\n{web_info}\n-----------------------------------\n"
+    trends_info = await asyncio.to_thread(fetch_google_trends, user_idea, geo_code)
+    web_info = await asyncio.to_thread(fetch_live_web_search, user_idea, country_name)
+
+    live_context = (
+        f"\n\n--- РЕАЛЬНЫЕ ЖИВЫЕ ДАННЫЕ ИЗ СЕТИ ---\n"
+        f"ЦЕЛЕВОЙ РЕГИОН: {country_name}\n"
+        f"ВАЛЮТА РАСЧЕТОВ: {currency}\n\n"
+        f"{trends_info}\n\n"
+        f"{web_info}\n"
+        f"-----------------------------------\n"
+    )
     prompt = f"{SYSTEM_VALIDATE_PROMPT}\n{live_context}\n\nБИЗНЕС-ИДЕЯ ПОЛЬЗОВАТЕЛЯ:\n{user_idea}"
 
     report_text = await asyncio.to_thread(call_groq_api, prompt)
@@ -383,8 +425,8 @@ async def start_niche_search(callback: types.CallbackQuery, state: FSMContext):
     await state.set_state(AnalystState.waiting_for_niche_params)
     await callback.answer()
     await callback.message.answer(
-        "🎯 **Напишите ваши интересы, навыки или стартовый бюджет.**\n\n"
-        "Например: *«Интересна сфера IT и языков, бюджет 50 000 ₸»*.",
+        "🎯 **Напишите ваши интересы, навыки, стартовый бюджет и страну.**\n\n"
+        "Например: *«Интересна сфера IT и языков, бюджет 500$, регион Казахстан»*.",
         parse_mode="Markdown"
     )
 
@@ -438,7 +480,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.0)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Multi-Region)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
