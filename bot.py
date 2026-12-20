@@ -422,9 +422,12 @@ async def process_custdev(message: types.Message, state: FSMContext):
 async def main():
     logging.basicConfig(level=logging.INFO)
     init_db()
-    await bot.delete_webhook(drop_pending_updates=True)
-    print("🚀 Бот-Аналитик спроса запущен (Версия 2.0)!")
-    await dp.start_polling(bot)
+    try:
+        await bot.delete_webhook(drop_pending_updates=True)
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.0)!")
+        await dp.start_polling(bot)
+    finally:
+        await bot.session.close()  # 👈 Закрывает сокет Telegram при любых сбоях
 
 if __name__ == "__main__":
     threading.Thread(target=run_health_check_server, daemon=True).start()
