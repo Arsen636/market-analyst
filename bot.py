@@ -14,7 +14,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
 from pytrends.request import TrendReq
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 # ----------------------------------------------------------------------
 # 1. НАСТРОЙКИ И АДМИНИСТРИРОВАНИЕ
@@ -253,7 +253,7 @@ def call_groq_api(prompt: str) -> str:
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.4,
-        "max_tokens": 3500  # 👈 Увеличили лимит с 1200 до 3500
+        "max_tokens": 2000  # 👈 Увеличили лимит с 1200 до 3500
     }
     try:
         res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
