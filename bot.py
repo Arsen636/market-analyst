@@ -284,7 +284,8 @@ def get_main_keyboard():
 
 async def show_paywall(message: types.Message, user_id: int):
     clean_admin = ADMIN_USERNAME.replace('@', '').strip()
-    tg_url = "https://" + "[suspicious link removed]" + clean_admin
+    domain = "t.me"
+    tg_url = f"https://{domain}/{clean_admin}"
     
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
