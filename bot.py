@@ -254,15 +254,16 @@ def call_groq_api(prompt: str) -> str:
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.4,
-        "max_tokens": 2000  # Оптимальный лимит для полного отчета без перегрузки
+        "max_tokens": 2000
     }
     
-    # Автоматический повтор запроса при ошибке 429 (Rate Limit)
     for attempt in range(3):
         try:
             res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
             if res.status_code == 200:
-                return res.json()["choices"]["message"]["content"]
+                data = res.json()
+                # ✅ Добавлен индекс [0] перед ["message"]["content"]
+                return data["choices"][0]["message"]["content"]
             elif res.status_code == 429:
                 logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд... (Попытка {attempt + 1}/3)")
                 time.sleep(5)
