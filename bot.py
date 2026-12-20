@@ -4,6 +4,7 @@ import threading
 import asyncio
 import sqlite3
 import requests
+import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 from aiogram import Bot, Dispatcher, types, F
@@ -253,15 +254,25 @@ def call_groq_api(prompt: str) -> str:
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.4,
-        "max_tokens": 2000  # 👈 Увеличили лимит с 1200 до 3500
+        "max_tokens": 2000  # Оптимальный лимит для полного отчета без перегрузки
     }
-    try:
-        res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
-        if res.status_code != 200:
-            return f"⚠️ Ошибка сервера ИИ ({res.status_code})"
-        return res.json()["choices"][0]["message"]["content"]
-    except Exception as e:
-        return f"⚠️ Ошибка подключения к ИИ: {e}"
+    
+    # Автоматический повтор запроса при ошибке 429 (Rate Limit)
+    for attempt in range(3):
+        try:
+            res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
+            if res.status_code == 200:
+                return res.json()["choices"]["message"]["content"]
+            elif res.status_code == 429:
+                logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд... (Попытка {attempt + 1}/3)")
+                time.sleep(5)
+            else:
+                return f"⚠️ Ошибка сервера ИИ ({res.status_code})"
+        except Exception as e:
+            logging.error(f"Groq Request Exception: {e}")
+            time.sleep(2)
+            
+    return "⚠️ Сервер ИИ временно перегружен. Пожалуйста, повторите запрос через 10 секунд."
 
 def get_main_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
