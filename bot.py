@@ -253,7 +253,7 @@ def call_groq_api(prompt: str) -> str:
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.4,
-        "max_tokens": 1200
+        "max_tokens": 3500  # 👈 Увеличили лимит с 1200 до 3500
     }
     try:
         res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
@@ -272,7 +272,7 @@ def get_main_keyboard():
 
 async def show_paywall(message: types.Message, user_id: int):
     clean_admin = ADMIN_USERNAME.replace('@', '').strip()
-    tg_url = f"[suspicious link removed]{clean_admin}"
+    tg_url = "https://" + "[suspicious link removed]" + clean_admin
     
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
