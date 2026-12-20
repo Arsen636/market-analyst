@@ -53,13 +53,13 @@ def check_user_access(user_id: int) -> bool:
     cursor = conn.cursor()
     cursor.execute("SELECT free_tests_used, is_paid FROM users WHERE user_id = ?", (user_id,))
     row = cursor.fetchone()
-    
+
     if not row:
         cursor.execute("INSERT INTO users (user_id, free_tests_used, is_paid) VALUES (?, 0, 0)", (user_id,))
         conn.commit()
         conn.close()
         return True
-        
+
     free_used, is_paid = row
     conn.close()
     return is_paid == 1 or free_used < 1
@@ -103,7 +103,7 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(resp)))
         self.end_headers()
         self.wfile.write(resp)
-        
+
     def do_HEAD(self):
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -126,7 +126,7 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
 # ----------------------------------------------------------------------
-# 4. FSM СОСТОЯНИЯИ ПАРСИНГ ЖИВЫХ ДАННЫХ
+# 4. FSM СОСТОЯНИЯ И ПАРСИНГ ЖИВЫХ ДАННЫХ
 # ----------------------------------------------------------------------
 class AnalystState(StatesGroup):
     waiting_for_idea = State()
@@ -138,21 +138,21 @@ def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
         pytrend = TrendReq(hl='ru-RU', tz=360, timeout=(5, 10))
         pytrend.build_payload([keyword], cat=0, timeframe='today 12-m', geo=geo)
         df = pytrend.interest_over_time()
-        
+
         if not df.empty and keyword in df.columns:
             recent_score = df[keyword].iloc[-1]
             avg_score = int(df[keyword].mean())
             max_score = df[keyword].max()
-            trend_direction = "растущий 📈" if recent_score > avg_score else "стабильный/падающий 📉"
+            trend_direction = "растущий" if recent_score > avg_score else "стабильный/падающий"
             return (
-                f"📊 **Реальные данные Google Trends ({geo}):**\n"
-                f"- Оценка интереса за последний месяц: {recent_score}/100\n"
-                f"- Средний индекс за год: {avg_score}/100 (Пик: {max_score}/100)\n"
-                f"- Динамика спроса: {trend_direction}"
+                f"Google Trends ({geo}): "
+                f"Интерес за месяц: {recent_score}/100, "
+                f"Средний за год: {avg_score}/100 (Пик: {max_score}/100), "
+                f"Динамика: {trend_direction}."
             )
     except Exception as e:
         logging.warning(f"Google Trends API Error: {e}")
-    return "📊 Google Trends: Анализ динамики спроса сформирован на основе нейромодели."
+    return "Google Trends: Анализ динамики спроса сформирован на основе нейромодели."
 
 def fetch_live_web_search(query: str) -> str:
     try:
@@ -162,63 +162,65 @@ def fetch_live_web_search(query: str) -> str:
             for res in results:
                 title = res.get('title', '')
                 snippet = res.get('body', '')
-                results_text.append(f"• **{title}**: {snippet[:150]}...")
+                results_text.append(f"• {title}: {snippet[:150]}...")
         if results_text:
-            return "🌐 **Живые данные из веб-поиска и соцсетей:**\n" + "\n".join(results_text)
+            return "Живые данные из веб-поиска:\n" + "\n".join(results_text)
     except Exception as e:
         logging.warning(f"Web Search API Error: {e}")
-    return "🌐 Веб-поиск: Данные открытых источников обработаны."
+    return "Веб-поиск: Данные открытых источников обработаны."
 
 SYSTEM_VALIDATE_PROMPT = """
-Ты — ведущий международный Venture & Market Analyst и эксперт по проверке продуктовых гипотез (CustDev, Unit Economics, Lean Startup).
-Твоя задача — провести глубокий 360-градусный анализ бизнес-идеи пользователя по 6 строгим методологиям.
+Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
-ВАЖНО: Отвечай структурированно, профессионально, с конкретными цифрами, расчетами и формулами (для Казахстана и СНГ / в KZT и USD).
-Обязательно учитывай переданные реальные живые данные из Google Trends и Веб-поиска!
+ТРЕБОВАНИЯ К СТИЛЮ И ФОРМАТИРОВАНИЮ:
+1. Пиши лаконично, ёмко, строго по делу, без "воды" и без дублирования терминов на английском языке в скобках (не используй "(Social Listening)", "(Unit Economics)", "(Price)", "Productized Service" и т.д.).
+2. НЕ используй декоративные спецсимволы (---, ###, `), а также эмодзи (🔍, 📱, 💬, 📈, 🧪, 🎯).
+3. Используй стандартные лаконичные аббревиатуры: CAC, MRR, COGS, JTBD, MVP, РК, СНГ.
+4. Не делай лишних пустых строк — сохраняй компактную структуру текста.
 
 СТРУКТУРА ОТЧЕТА:
 
-1. 🔍 АНАЛИЗ ПОИСКОВОГО СПРОСА (Google Trends & Yandex Wordstat)
-- Топ-5 ключевых семантических запросов.
-- Оценка месячного объёма органического спроса.
+1. АНАЛИЗ ПОИСКОВОГО СПРОСА
+- Топ-5 ключевых запросов.
+- Месячный объем спроса.
 - Динамика и тренд спроса.
 
-2. 📱 АНАЛИЗ КОНКУРЕНТНОЙ СРЕДЫ (TGStat / Telemetr / Соцсети)
-- Существующие категории конкурентов.
-- Слабые места и "белые пятна" конкурентов.
+2. АНАЛИЗ КОНКУРЕНТНОЙ СРЕДЫ
+- Категории конкурентов.
+- Слабые места конкурентов.
 - Средние цены конкурентов.
 
-3. 💬 СОЦИАЛЬНОЕ СЛУШАНИЕ (Social Listening в чатах и сообществах)
-- 3 главных глубоких боли потенциальных клиентов.
-- 3 дословные цитаты/фразы клиентов для рекламы.
+3. СОЦИАЛЬНОЕ СЛУШАНИЕ
+- 3 ключевые боли клиентов.
+- 3 цитаты/фразы клиентов для рекламы.
 
-4. 📈 РАСЧЕТ UNIT-ЭКОНОМИКИ И ДОХОДНОСТИ (Unit Economics)
-- Себестоимость 1 вызова API / оказания услуги (COGS).
-- Рекомендуемая розничная цена (Price) и подписка (MRR).
-- Маржинальность (%) и расчет чистой прибыли с 100 продаж.
-- Предельная стоимость привлечения клиента (CAC).
+4. РАСЧЕТ ЮНИТ-ЭКОНОМИКИ
+- Себестоимость (COGS).
+- Рекомендуемая цена и MRR.
+- Маржинальность (%) и чистая прибыль со 100 продаж.
+- Стоимость привлечения (CAC).
 
-5. 🧪 ПЛАН «СУХОГО ТЕСТА» (Smoke Testing / MVP за 5 000 – 10 000 ₸)
-- 1 продающий оффер (Заголовок + Текст) для рекламы.
-- Пошаговый план проведение Smoke-теста без готового продукта за 24 часа.
+5. ПЛАН СУХОГО ТЕСТА (MVP за 5-10 тыс. ₸)
+- 1 продающий оффер (Заголовок + Текст).
+- План проведения теста за 24 часа.
 
-6. 🎯 МАТРИЦА JTBD И 3 ГЛАВНЫХ РИСКА
-- "На какую работу" клиент нанимает этот продукт.
-- 3 главных риска (маркетинговый, технический, юридический) и их нейтрализация.
+6. МАТРИЦА JTBD И 3 РИСКА
+- На какую "работу" нанимают продукт.
+- 3 главных риска и их нейтрализация.
 
-ИТОГОВЫЙ ВЕРДИКТ: Зеленый свет / Желтый свет / Красный свет.
+ИТОГОВЫЙ ВЕРДИКТ: Зеленый свет / Желтый свет / Красный свет (и 1 короткое пояснение).
 """
 
 SYSTEM_NICHE_PROMPT = """
-Ты — профессиональный тренд-аналитик и венчурный скаут.
-Пользователь ищет перспективную и доходную нишу для бизнеса.
-
-На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши прямо сейчас с расчетом доходности в KZT/USD.
+Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
+На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в KZT/USD.
+Пиши лаконично, без эмодзи, без дублирования на английском языке и без лишних Markdown-разделителей.
 """
 
 SYSTEM_CUSTDEV_PROMPT = """
-Ты — эксперт по методологии CustDev и концепции "Спроси маму" (The Mom Test).
-Сформируй сценарий из 6 не-наводящих вопросов для исследования болей потенциальных клиентов по указанной теме.
+Ты — эксперт по CustDev ("Спроси маму").
+Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
+Пиши лаконично, без декоративных разделителей и эмодзи.
 """
 
 # ----------------------------------------------------------------------
@@ -231,7 +233,7 @@ async def send_long_message(message: types.Message, text: str, reply_markup=None
         except Exception:
             await message.answer(text, reply_markup=reply_markup)
         return
-    
+
     chunks = []
     while len(text) > 4000:
         split_pos = text.rfind("\n", 0, 4000)
@@ -239,7 +241,7 @@ async def send_long_message(message: types.Message, text: str, reply_markup=None
         chunks.append(text[:split_pos])
         text = text[split_pos:].lstrip()
     if text: chunks.append(text)
-        
+
     for i, chunk in enumerate(chunks):
         markup = reply_markup if i == len(chunks) - 1 else None
         try:
@@ -254,15 +256,14 @@ def call_groq_api(prompt: str) -> str:
         "model": MODEL_NAME,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.4,
-        "max_tokens": 2000
+        "max_tokens": 2500
     }
-    
+
     for attempt in range(3):
         try:
             res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
             if res.status_code == 200:
                 data = res.json()
-                # ✅ Добавлен индекс [0] перед ["message"]["content"]
                 return data["choices"][0]["message"]["content"]
             elif res.status_code == 429:
                 logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд... (Попытка {attempt + 1}/3)")
@@ -272,7 +273,7 @@ def call_groq_api(prompt: str) -> str:
         except Exception as e:
             logging.error(f"Groq Request Exception: {e}")
             time.sleep(2)
-            
+
     return "⚠️ Сервер ИИ временно перегружен. Пожалуйста, повторите запрос через 10 секунд."
 
 def get_main_keyboard():
@@ -286,7 +287,7 @@ async def show_paywall(message: types.Message, user_id: int):
     clean_admin = ADMIN_USERNAME.replace('@', '').strip()
     domain = "t.me"
     tg_url = f"https://{domain}/{clean_admin}"
-    
+
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
         f"Для полного анализа новых бизнес-идей, поиска ниш и составления CustDev-сценариев необходимо оплатить доступ.\n\n"
@@ -356,15 +357,15 @@ async def start_validation(callback: types.CallbackQuery, state: FSMContext):
 async def process_idea(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     user_idea = message.text.strip()
-    
-    wait_msg = await message.answer("⏳ **Версия 2.0: Подключаемся к Google Trends и сканируем сеть... Это займет 10-15 секунд...**", parse_mode="Markdown")
-    
+
+    wait_msg = await message.answer("⏳ **Подключаемся к Google Trends и сканируем сеть... Это займет 10-15 секунд...**", parse_mode="Markdown")
+
     trends_info = await asyncio.to_thread(fetch_google_trends, user_idea, "KZ")
     web_info = await asyncio.to_thread(fetch_live_web_search, user_idea)
-    
+
     live_context = f"\n\n--- РЕАЛЬНЫЕ ЖИВЫЕ ДАННЫЕ ИЗ СЕТИ ---\n{trends_info}\n\n{web_info}\n-----------------------------------\n"
     prompt = f"{SYSTEM_VALIDATE_PROMPT}\n{live_context}\n\nБИЗНЕС-ИДЕЯ ПОЛЬЗОВАТЕЛЯ:\n{user_idea}"
-    
+
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -392,7 +393,7 @@ async def process_niche(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     params = message.text.strip()
     wait_msg = await message.answer("🔍 **ИИ сканирует рынок и подбирает TOP-3 востребованные ниши...**", parse_mode="Markdown")
-    
+
     prompt = f"{SYSTEM_NICHE_PROMPT}\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
@@ -421,7 +422,7 @@ async def process_custdev(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     topic = message.text.strip()
     wait_msg = await message.answer("📝 **ИИ формирует CustDev-сценарий по методу «Спроси маму»...**", parse_mode="Markdown")
-    
+
     prompt = f"{SYSTEM_CUSTDEV_PROMPT}\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
@@ -440,7 +441,7 @@ async def main():
         print("🚀 Бот-Аналитик спроса запущен (Версия 2.0)!")
         await dp.start_polling(bot)
     finally:
-        await bot.session.close()  # 👈 Закрывает сокет Telegram при любых сбоях
+        await bot.session.close()
 
 if __name__ == "__main__":
     threading.Thread(target=run_health_check_server, daemon=True).start()
