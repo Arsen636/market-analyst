@@ -66,6 +66,10 @@ LOCALES = {
         'btn_stars': "⭐ Оплатить 280 Telegram Stars",
         'paid_notified': "✅ **Уведомление об оплате отправлено администратору!**\nДоступ откроется сразу после проверки чека.",
         'access_granted_user': "🎉 **Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!**\nИспользуйте их для проверки бизнес-идей, поиска ниш и CustDev-сценариев.",
+        'preset_manager': "Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}",
+        'stars_title': "Пакет 10 анализов спроса",
+        'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
+        'stars_label': "Пакет 10 анализов",
     },
     'kk': {
         'welcome': "🚀 **AI Market Analyst жүйесіне кош келдіңіз!**\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
@@ -95,6 +99,10 @@ LOCALES = {
         'btn_stars': "⭐ 280 Telegram Stars арқылы төлеу",
         'paid_notified': "✅ **Төлем туралы хабарлама администраторға жіберілді!**\nЧек тексерілгеннен кейін қолжетімділік ашылады.",
         'access_granted_user': "🎉 **Сізге AI Market Analyst жүйесінде {count} талдау пакеті берілді!**",
+        'preset_manager': "Сәлеметсіз бе! Мен ботқа кіру ақысын төледім. Менің Telegram ID: {user_id}",
+        'stars_title': "10 талдау пакеті",
+        'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
+        'stars_label': "10 талдау пакеті",
     },
     'en': {
         'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
@@ -124,6 +132,10 @@ LOCALES = {
         'btn_stars': "⭐ Pay 280 Telegram Stars",
         'paid_notified': "✅ **Payment notification sent to admin!**\nAccess will be granted upon verification.",
         'access_granted_user': "🎉 **You have been granted access to {count} analyses in AI Market Analyst!**",
+        'preset_manager': "Hello! I paid for bot access. My Telegram ID: {user_id}",
+        'stars_title': "Package of 10 analyses",
+        'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
+        'stars_label': "10 analyses package",
     }
 }
 
@@ -389,7 +401,7 @@ def get_region_keyboard():
 async def show_paywall(message: types.Message, user_id: int, lang: str = 'ru'):
     loc = LOCALES.get(lang, LOCALES['ru'])
     admin_clean = ADMIN_USERNAME.replace('@', '').strip()
-    preset = f"Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}"
+    preset = loc['preset_manager'].format(user_id=user_id)
     encoded_text = quote(preset)
     tg_url = "https://" + "t.me/" + admin_clean + "?text=" + encoded_text
 
@@ -477,7 +489,7 @@ async def choose_lang_menu(callback: types.CallbackQuery):
 async def set_language_action(callback: types.CallbackQuery):
     lang_code = callback.data.replace("set_lang_", "")
     set_user_language(callback.from_user.id, lang_code)
-    await callback.answer("✅ Язык сохранён!")
+    await callback.answer("✅ Язык сохранён / Тіл сақталды / Language saved!")
 
     loc = LOCALES.get(lang_code, LOCALES['ru'])
     await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code), parse_mode="Markdown")
@@ -521,8 +533,14 @@ async def notify_admin_payment(callback: types.CallbackQuery):
     await callback.answer()
     await callback.message.answer(loc['paid_notified'], parse_mode="Markdown")
 
-    # Отправка карточки заявки об оплате по Kaspi в ЛС Администратору
+    # Парсинг и отправка карточки заявки об оплате по Kaspi в ЛС Администратору
+    admin_id_clean = None
     if ADMIN_CHAT_ID:
+        digits = re.findall(r'\d+', str(ADMIN_CHAT_ID))
+        if digits:
+            admin_id_clean = int(digits[0])
+
+    if admin_id_clean:
         admin_alert = (
             f"📩 **ЗАЯВКА ОБ ОПЛАТЕ ПО KASPI!**\n\n"
             f"👤 **Пользователь:** {user_name}\n"
@@ -535,9 +553,11 @@ async def notify_admin_payment(callback: types.CallbackQuery):
             [InlineKeyboardButton(text=f"⚡️ Подтвердить и выдать {DEFAULT_PAID_TESTS} анализов", callback_data=f"admin_grant_{user_id}")]
         ])
         try:
-            await bot.send_message(chat_id=int(ADMIN_CHAT_ID), text=admin_alert, reply_markup=admin_kb, parse_mode="Markdown")
+            await bot.send_message(chat_id=admin_id_clean, text=admin_alert, reply_markup=admin_kb, parse_mode="Markdown")
         except Exception as e:
-            logging.error(f"Ошибка отправки алерта админу: {e}")
+            logging.error(f"❌ Ошибка отправки алерту админу ({admin_id_clean}): {e}")
+    else:
+        logging.warning("⚠️ Переменная ADMIN_CHAT_ID не задана в настройках Render!")
 
 @dp.callback_query(F.data.startswith("admin_grant_"))
 async def admin_one_click_grant(callback: types.CallbackQuery):
@@ -562,11 +582,14 @@ async def admin_one_click_grant(callback: types.CallbackQuery):
 @dp.callback_query(F.data == "buy_stars")
 async def process_buy_stars(callback: types.CallbackQuery):
     await callback.answer()
-    prices = [LabeledPrice(label="Пакет 10 анализов", amount=PRICE_STARS)]
+    lang = get_user_language(callback.from_user.id)
+    loc = LOCALES.get(lang, LOCALES['ru'])
+
+    prices = [LabeledPrice(label=loc['stars_label'], amount=PRICE_STARS)]
     await bot.send_invoice(
         chat_id=callback.from_user.id,
-        title="Пакет 10 анализов спроса",
-        description="Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
+        title=loc['stars_title'],
+        description=loc['stars_desc'],
         payload=f"stars_package_{callback.from_user.id}",
         currency="XTR",
         prices=prices
@@ -591,7 +614,13 @@ async def process_successful_payment(message: types.Message):
     await message.answer(loc['access_granted_user'].format(count=DEFAULT_PAID_TESTS), reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
 
     # 3. Мгновенное уведомление администратору об авто-оплате Stars
+    admin_id_clean = None
     if ADMIN_CHAT_ID:
+        digits = re.findall(r'\d+', str(ADMIN_CHAT_ID))
+        if digits:
+            admin_id_clean = int(digits[0])
+
+    if admin_id_clean:
         admin_stars_alert = (
             f"⭐️ **НОВАЯ ОПЛАТА TELEGRAM STARS!**\n\n"
             f"👤 **Пользователь:** {user_name}\n"
@@ -601,7 +630,7 @@ async def process_successful_payment(message: types.Message):
             f"✅ **Пакет из {DEFAULT_PAID_TESTS} анализов начислен автоматически!**"
         )
         try:
-            await bot.send_message(chat_id=int(ADMIN_CHAT_ID), text=admin_stars_alert, parse_mode="Markdown")
+            await bot.send_message(chat_id=admin_id_clean, text=admin_stars_alert, parse_mode="Markdown")
         except Exception as e:
             logging.error(f"Ошибка отправки алерта админу по Stars: {e}")
 
@@ -767,7 +796,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v9 Complete Localization & Stars 280)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v10 100% Multilingual & Robust Admin Alerts)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
