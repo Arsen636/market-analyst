@@ -71,7 +71,17 @@ LOCALES = {
         'stars_title': "Пакет 10 анализов спроса",
         'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
         'stars_label': "Пакет 10 анализов",
-        'lang_instruction': "ОТВЕЧАЙ СТРОГО НА РУССКОМ ЯЗЫКЕ. Не используй другие языки."
+        'lang_instruction': "ОТВЕЧАЙ СТРОГО НА РУССКОМ ЯЗЫКЕ. Не используй другие языки.",
+        'btn_reg_kz': "🇰🇿 Казахстан (KZT)",
+        'btn_reg_ru': "🇷🇺 Россия (RUB)",
+        'btn_reg_uz': "🇺🇿 Узбекистан (UZS/USD)",
+        'btn_reg_cis': "🌍 Весь СНГ (USD)",
+        'btn_reg_custom': "✏️ Указать другой регион",
+        'reg_kz_name': "Казахстан",
+        'reg_ru_name': "Россия",
+        'reg_uz_name': "Узбекистан",
+        'reg_cis_name': "Весь СНГ",
+        'selected_region_prefix': "📍 Выбран регион:",
     },
     'kk': {
         'welcome': "🚀 AI Market Analyst жүйесіне қош келдіңіз!\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
@@ -106,7 +116,17 @@ LOCALES = {
         'stars_title': "10 талдау пакеті",
         'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
         'stars_label': "10 талдау пакеті",
-        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА."
+        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА.",
+        'btn_reg_kz': "🇰🇿 Қазақстан (KZT)",
+        'btn_reg_ru': "🇷🇺 Ресей (RUB)",
+        'btn_reg_uz': "🇺🇿 Өзбекстан (UZS/USD)",
+        'btn_reg_cis': "🌍 ТМД елдері (USD)",
+        'btn_reg_custom': "✏️ Басқа аймақты көрсету",
+        'reg_kz_name': "Қазақстан",
+        'reg_ru_name': "Ресей",
+        'reg_uz_name': "Өзбекстан",
+        'reg_cis_name': "ТМД елдері",
+        'selected_region_prefix': "📍 Таңдалған өңір:",
     },
     'en': {
         'welcome': "🚀 Welcome to AI Market Analyst!\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
@@ -141,7 +161,17 @@ LOCALES = {
         'stars_title': "Package of 10 analyses",
         'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
         'stars_label': "10 analyses package",
-        'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE RUSSIAN OR ANY OTHER LANGUAGE."
+        'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE RUSSIAN OR ANY OTHER LANGUAGE.",
+        'btn_reg_kz': "🇰🇿 Kazakhstan (KZT)",
+        'btn_reg_ru': "🇷🇺 Russia (RUB)",
+        'btn_reg_uz': "🇺🇿 Uzbekistan (UZS/USD)",
+        'btn_reg_cis': "🌍 All CIS / Global (USD)",
+        'btn_reg_custom': "✏️ Enter custom region",
+        'reg_kz_name': "Kazakhstan",
+        'reg_ru_name': "Russia",
+        'reg_uz_name': "Uzbekistan",
+        'reg_cis_name': "All CIS",
+        'selected_region_prefix': "📍 Selected region:",
     }
 }
 
@@ -413,13 +443,14 @@ def get_lang_keyboard():
         [InlineKeyboardButton(text="🇬🇧 English", callback_data="set_lang_en")]
     ])
 
-def get_region_keyboard():
+def get_region_keyboard(lang: str = 'ru'):
+    loc = LOCALES.get(lang, LOCALES['ru'])
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🇰🇿 Казахстан (KZT)", callback_data="region_KZ_KZT_Казахстан")],
-        [InlineKeyboardButton(text="🇷🇺 Россия (RUB)", callback_data="region_RU_RUB_Россия")],
-        [InlineKeyboardButton(text="🇺🇿 Узбекистан (UZS/USD)", callback_data="region_UZ_UZS_Узбекистан")],
-        [InlineKeyboardButton(text="🌍 Весь СНГ (USD)", callback_data="region_CIS_USD_СНГ")],
-        [InlineKeyboardButton(text="✏️ Указать другой регион", callback_data="region_custom")]
+        [InlineKeyboardButton(text=loc['btn_reg_kz'], callback_data="region_KZ_KZT_kz")],
+        [InlineKeyboardButton(text=loc['btn_reg_ru'], callback_data="region_RU_RUB_ru")],
+        [InlineKeyboardButton(text=loc['btn_reg_uz'], callback_data="region_UZ_UZS_uz")],
+        [InlineKeyboardButton(text=loc['btn_reg_cis'], callback_data="region_CIS_USD_cis")],
+        [InlineKeyboardButton(text=loc['btn_reg_custom'], callback_data="region_custom")]
     ])
 
 async def show_paywall(message: types.Message, user_id: int, lang: str = 'ru'):
@@ -663,7 +694,7 @@ async def start_validation(callback: types.CallbackQuery, state: FSMContext):
         return
 
     await callback.answer()
-    await callback.message.answer(loc['select_region'], reply_markup=get_region_keyboard())
+    await callback.message.answer(loc['select_region'], reply_markup=get_region_keyboard(lang))
 
 @dp.callback_query(F.data.startswith("region_"))
 async def select_region(callback: types.CallbackQuery, state: FSMContext):
@@ -680,13 +711,16 @@ async def select_region(callback: types.CallbackQuery, state: FSMContext):
     parts = callback.data.split("_")
     geo_code = parts[1]
     currency = parts[2]
-    country_name = parts[3]
+    region_key = parts[3]  # 'kz', 'ru', 'uz', 'cis'
+
+    country_name = loc.get(f'reg_{region_key}_name', region_key)
 
     await state.update_data(geo=geo_code, currency=currency, country_name=country_name)
     await state.set_state(AnalystState.waiting_for_idea)
     await callback.answer()
 
-    await callback.message.answer(f"📍 Region / Өңір / Регион: {country_name} ({currency})\n\n" + loc['describe_idea'])
+    prefix = loc.get('selected_region_prefix', '📍 Выбран регион:')
+    await callback.message.answer(f"{prefix} {country_name} ({currency})\n\n" + loc['describe_idea'])
 
 @dp.message(AnalystState.waiting_for_custom_region)
 async def process_custom_region(message: types.Message, state: FSMContext):
@@ -696,7 +730,8 @@ async def process_custom_region(message: types.Message, state: FSMContext):
 
     await state.update_data(geo="CUSTOM", currency=user_input, country_name=user_input)
     await state.set_state(AnalystState.waiting_for_idea)
-    await message.answer(f"📍 Region / Өңір / Регион: {user_input}\n\n" + loc['describe_idea'])
+    prefix = loc.get('selected_region_prefix', '📍 Выбран регион:')
+    await message.answer(f"{prefix} {user_input}\n\n" + loc['describe_idea'])
 
 @dp.message(AnalystState.waiting_for_idea)
 async def process_idea(message: types.Message, state: FSMContext):
@@ -821,7 +856,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v12 Strict Language Control & Short Input Guard)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v13 Complete Region Localization)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
