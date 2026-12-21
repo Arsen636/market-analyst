@@ -6,6 +6,8 @@ import sqlite3
 import requests
 import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
+import re
+from urllib.parse import quote
 
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
@@ -303,19 +305,19 @@ def get_region_keyboard():
 
 async def show_paywall(message: types.Message, user_id: int):
     clean_admin = ADMIN_USERNAME.replace('@', '').strip()
-    domain = "t.me"
-    tg_url = f"https://{domain}/{clean_admin}"
-
+    preset_text = quote(f"Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}")
+    tg_url = f"[suspicious link removed]{clean_admin}?text={preset_text}"
+    
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
         f"Для полного анализа новых бизнес-идей, поиска ниш и составления CustDev-сценариев необходимо оплатить доступ.\n\n"
         f"💳 **Стоимость доступа:** {PRICE_KZT}\n"
         f"📱 **Kaspi Перевод:** `{KASPI_PHONE}`\n"
         f"🆔 **Ваш Telegram ID:** `{user_id}`\n\n"
-        f"После оплаты отправьте скриншот чека и ваш ID администратору: @{clean_admin}"
+        f"После оплаты нажмите кнопку ниже — ваш ID автоматически подставится в сообщение!"
     )
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💬 Отправить чек (Менеджер)", url=tg_url)]
+        [InlineKeyboardButton(text="💬 Отправить чек менеджеру", url=tg_url)]
     ])
     await message.answer(pay_text, reply_markup=keyboard, parse_mode="Markdown")
 
@@ -334,13 +336,27 @@ async def cmd_start(message: types.Message, state: FSMContext):
 
 @dp.message(Command("grant"))
 async def cmd_grant(message: types.Message):
-    args = message.text.split()
-    if len(args) > 1 and args[1].isdigit():
-        target_id = int(args[1])
+    digits = re.findall(r'\d+', message.text)
+    
+    if digits:
+        target_id = int(digits[0])
         grant_paid_access(target_id)
         await message.answer(f"✅ Пользователю `{target_id}` успешно выдан полный доступ!", parse_mode="Markdown")
+        
+        # Автоматическое уведомление пользователя
+        try:
+            await bot.send_message(
+                target_id,
+                "🎉 **Вам успешно выдан полный доступ к AI Market Analyst!**\n\n"
+                "Теперь вы можете без ограничений анализировать новые бизнес-идеи, искать ниши и составлять CustDev-сценарии.\n"
+                "Нажмите кнопку ниже, чтобы начать:",
+                reply_markup=get_main_keyboard(),
+                parse_mode="Markdown"
+            )
+        except Exception as e:
+            logging.warning(f"Не удалось отправить сообщение пользователю {target_id}: {e}")
     else:
-        await message.answer("⚠️ Использование: `/grant Telegram_ID`", parse_mode="Markdown")
+        await message.answer("⚠️ Ошибка. Укажите ID: `/grant 5062716686`", parse_mode="Markdown")
 
 @dp.message(Command("lock"))
 async def cmd_lock(message: types.Message):
@@ -480,6 +496,17 @@ async def process_custdev(message: types.Message, state: FSMContext):
 # ----------------------------------------------------------------------
 # 8. ЗАПУСК
 # ----------------------------------------------------------------------
+@dp.message()
+async def fallback_handler(message: types.Message, state: FSMContext):
+    current_state = await state.get_state()
+    if current_state is None:
+        welcome_text = (
+            "🚀 **Приветствуем в AI Market Analyst v2.1!**\n\n"
+            "Ваш персональный ИИ-маркетолог и продуктовый аналитик.\n"
+            "Выберите нужное действие из меню ниже:"
+        )
+        await message.answer(welcome_text, reply_markup=get_main_keyboard(), parse_mode="Markdown")
+        
 async def main():
     logging.basicConfig(level=logging.INFO)
     init_db()
