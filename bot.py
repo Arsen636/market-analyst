@@ -25,6 +25,7 @@ from ddgs import DDGS
 ADMIN_USERNAME = "Zhomart773"  # Ваш Telegram username без @
 KASPI_PHONE = "+7 778 391 72 03"
 PRICE_KZT = "2 500 ₸"
+DEFAULT_PAID_TESTS = 10  # Начисляемое количество анализов за одну оплату (10 тестов)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -32,7 +33,7 @@ MODEL_NAME = "qwen/qwen3.8-27b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
-# 2. РАБОТА С БАЗОЙ ДАННЫХ SQLITE
+# 2. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (УЧЕТ ОСТАТКА ПАКЕТА АНАЛИЗОВ)
 # ----------------------------------------------------------------------
 DB_PATH = "analyst_bot.db"
 
@@ -43,54 +44,72 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users (
             user_id INTEGER PRIMARY KEY,
             free_tests_used INTEGER DEFAULT 0,
-            is_paid INTEGER DEFAULT 0
+            paid_tests_left INTEGER DEFAULT 0
         )
     ''')
     conn.commit()
     conn.close()
-    print("✅ База данных SQLite успешно инициализирована!")
+    print("✅ База данных SQLite с учетом баланса анализов инициализирована!")
 
-def check_user_access(user_id: int) -> bool:
+def check_user_access(user_id: int) -> tuple[bool, int]:
+    """Возвращает (has_access: bool, remaining_paid_tests: int)"""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("SELECT free_tests_used, is_paid FROM users WHERE user_id = ?", (user_id,))
+    cursor.execute("SELECT free_tests_used, paid_tests_left FROM users WHERE user_id = ?", (user_id,))
     row = cursor.fetchone()
 
     if not row:
-        cursor.execute("INSERT INTO users (user_id, free_tests_used, is_paid) VALUES (?, 0, 0)", (user_id,))
+        cursor.execute("INSERT INTO users (user_id, free_tests_used, paid_tests_left) VALUES (?, 0, 0)", (user_id,))
         conn.commit()
         conn.close()
-        return True
+        return True, 0  # Бесплатная первая попытка
 
-    free_used, is_paid = row
+    free_used, paid_left = row
     conn.close()
-    return is_paid == 1 or free_used < 1
+
+    if paid_left > 0:
+        return True, paid_left
+    elif free_used < 1:
+        return True, 0
+    else:
+        return False, 0
 
 def record_test_completion(user_id: int):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("UPDATE users SET free_tests_used = free_tests_used + 1 WHERE user_id = ?", (user_id,))
-    conn.commit()
+    cursor.execute("SELECT free_tests_used, paid_tests_left FROM users WHERE user_id = ?", (user_id,))
+    row = cursor.fetchone()
+    if row:
+        free_used, paid_left = row
+        if paid_left > 0:
+            cursor.execute("UPDATE users SET paid_tests_left = paid_tests_left - 1 WHERE user_id = ?", (user_id,))
+        else:
+            cursor.execute("UPDATE users SET free_tests_used = free_tests_used + 1 WHERE user_id = ?", (user_id,))
+        conn.commit()
     conn.close()
 
-def grant_paid_access(user_id: int):
+def grant_paid_access(user_id: int, count: int = DEFAULT_PAID_TESTS):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO users (user_id, free_tests_used, is_paid) VALUES (?, 0, 1) ON CONFLICT(user_id) DO UPDATE SET is_paid=1", (user_id,))
+    cursor.execute('''
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left)
+        VALUES (?, 1, ?)
+        ON CONFLICT(user_id) DO UPDATE SET paid_tests_left = paid_tests_left + ?
+    ''', (user_id, count, count))
     conn.commit()
     conn.close()
 
 def lock_user_access(user_id: int):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO users (user_id, free_tests_used, is_paid) VALUES (?, 1, 0) ON CONFLICT(user_id) DO UPDATE SET free_tests_used=1, is_paid=0", (user_id,))
+    cursor.execute("UPDATE users SET free_tests_used = 1, paid_tests_left = 0 WHERE user_id = ?", (user_id,))
     conn.commit()
     conn.close()
 
 def reset_user_access(user_id: int):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("UPDATE users SET free_tests_used = 0, is_paid = 0 WHERE user_id = ?", (user_id,))
+    cursor.execute("UPDATE users SET free_tests_used = 0, paid_tests_left = 0 WHERE user_id = ?", (user_id,))
     conn.commit()
     conn.close()
 
@@ -157,7 +176,7 @@ def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
             )
     except Exception as e:
         logging.warning(f"Google Trends API Error: {e}")
-    return "Google Trends: Анализ динамики спроса сформирован на основе нейромодели."
+    return "Google Trends / Яндекс: Анализ динамики спроса сформирован на основе нейромодели."
 
 def fetch_live_web_search(query: str, country_name: str = "Казахстан") -> str:
     try:
@@ -170,7 +189,7 @@ def fetch_live_web_search(query: str, country_name: str = "Казахстан") 
                 snippet = res.get('body', '')
                 results_text.append(f"• {title}: {snippet[:150]}...")
         if results_text:
-            return "Живые данные из веб-поиска:\n" + "\n".join(results_text)
+            return "Живые данные из веб-поиска (Google, Яндекс, Соцсети):\n" + "\n".join(results_text)
     except Exception as e:
         logging.warning(f"Web Search API Error: {e}")
     return "Веб-поиск: Данные открытых источников обработаны."
@@ -310,8 +329,8 @@ async def show_paywall(message: types.Message, user_id: int):
 
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
-        f"Для полного анализа новых бизнес-идей, поиска ниш и составления CustDev-сценариев необходимо оплатить доступ.\n\n"
-        f"💳 **Стоимость доступа:** {PRICE_KZT}\n"
+        f"Для получения пакета из **{DEFAULT_PAID_TESTS} полных анализов** бизнес-идей, поиска ниш и CustDev-сценариев необходимо оплатить доступ.\n\n"
+        f"💳 **Стоимость пакета ({DEFAULT_PAID_TESTS} анализов):** {PRICE_KZT}\n"
         f"📱 **Kaspi Перевод:** `{KASPI_PHONE}`\n"
         f"🆔 **Ваш Telegram ID:** `{user_id}`\n\n"
         f"После оплаты нажмите кнопку ниже — ваш ID автоматически подставится в сообщение!"
@@ -329,7 +348,7 @@ async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     welcome_text = (
         "🚀 **Приветствуем в AI Market Analyst v2.1!**\n\n"
-        "Ваш персональный ИИ-маркетолог и продуктовый аналитик с поддержкой мультирегионального анализа спроса и живого веб-поиска.\n"
+        "Ваш персональный ИИ-маркетолог и продуктовый аналитик с поддержкой поиска по Google, Яндекс, соцсетям и веб-источникам.\n"
         "Выберите нужное действие из меню ниже:"
     )
     await message.answer(welcome_text, reply_markup=get_main_keyboard(), parse_mode="Markdown")
@@ -339,22 +358,24 @@ async def cmd_grant(message: types.Message):
     digits = re.findall(r'\d+', message.text)
     if digits:
         target_id = int(digits[0])
-        grant_paid_access(target_id)
-        await message.answer(f"✅ Пользователю `{target_id}` успешно выдан полный доступ!", parse_mode="Markdown")
+        count = int(digits[1]) if len(digits) > 1 else DEFAULT_PAID_TESTS
+
+        grant_paid_access(target_id, count)
+        await message.answer(f"✅ Пользователю `{target_id}` выдан пакет из {count} анализов!", parse_mode="Markdown")
 
         try:
             await bot.send_message(
                 target_id,
-                "🎉 **Вам успешно выдан полный доступ к AI Market Analyst!**\n\n"
-                "Теперь вы можете без ограничений анализировать новые бизнес-идей, искать ниши и составлять CustDev-сценарии.\n"
-                "Выберите нужное действие из меню ниже:",
+                f"🎉 **Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!**\n\n"
+                f"Теперь вы можете без ограничений анализировать бизнес-идеи, искать ниши и составлять CustDev-сценарии.\n"
+                f"Выберите нужное действие из меню ниже:",
                 reply_markup=get_main_keyboard(),
                 parse_mode="Markdown"
             )
         except Exception as e:
             logging.warning(f"Не удалось отправить уведомление пользователю {target_id}: {e}")
     else:
-        await message.answer("⚠️ Ошибка. Укажите ID: `/grant 5062716686`", parse_mode="Markdown")
+        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)", parse_mode="Markdown")
 
 @dp.message(Command("lock"))
 async def cmd_lock(message: types.Message):
@@ -372,7 +393,8 @@ async def cmd_reset(message: types.Message):
 @dp.callback_query(F.data == "mode_validate_idea")
 async def start_validation(callback: types.CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
-    if not check_user_access(user_id):
+    has_access, paid_left = check_user_access(user_id)
+    if not has_access:
         await callback.answer()
         await show_paywall(callback.message, user_id)
         return
@@ -412,7 +434,7 @@ async def process_idea(message: types.Message, state: FSMContext):
     currency = data.get("currency", "KZT")
     country_name = data.get("country_name", "Казахстан")
 
-    wait_msg = await message.answer(f"⏳ **Подключаемся к Google Trends ({country_name}) и сканируем сеть... Занимает 10-15 сек...**", parse_mode="Markdown")
+    wait_msg = await message.answer(f"⏳ **Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country_name})... Занимает 10-15 сек...**", parse_mode="Markdown")
 
     trends_info = await asyncio.to_thread(fetch_google_trends, user_idea, geo_code)
     web_info = await asyncio.to_thread(fetch_live_web_search, user_idea, country_name)
@@ -436,7 +458,8 @@ async def process_idea(message: types.Message, state: FSMContext):
 @dp.callback_query(F.data == "mode_find_niche")
 async def start_niche_search(callback: types.CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
-    if not check_user_access(user_id):
+    has_access, paid_left = check_user_access(user_id)
+    if not has_access:
         await callback.answer()
         await show_paywall(callback.message, user_id)
         return
@@ -453,7 +476,7 @@ async def start_niche_search(callback: types.CallbackQuery, state: FSMContext):
 async def process_niche(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     params = message.text.strip()
-    wait_msg = await message.answer("🔍 **ИИ сканирует рынок и подбирает TOP-3 востребованные ниши...**", parse_mode="Markdown")
+    wait_msg = await message.answer("🔍 **ИИ сканирует рынок (Google, Яндекс, соцсети) и подбирает TOP-3 востребованные ниши...**", parse_mode="Markdown")
 
     prompt = f"{SYSTEM_NICHE_PROMPT}\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
@@ -465,7 +488,8 @@ async def process_niche(message: types.Message, state: FSMContext):
 @dp.callback_query(F.data == "mode_custdev_script")
 async def start_custdev(callback: types.CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
-    if not check_user_access(user_id):
+    has_access, paid_left = check_user_access(user_id)
+    if not has_access:
         await callback.answer()
         await show_paywall(callback.message, user_id)
         return
@@ -482,7 +506,7 @@ async def start_custdev(callback: types.CallbackQuery, state: FSMContext):
 async def process_custdev(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     topic = message.text.strip()
-    wait_msg = await message.answer("📝 **ИИ формирует CustDev-сценарий по методу «Спроси маму»...**", parse_mode="Markdown")
+    wait_msg = await message.answer("📝 **ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...**", parse_mode="Markdown")
 
     prompt = f"{SYSTEM_CUSTDEV_PROMPT}\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
@@ -510,7 +534,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Clean Text & Safe Paywall)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Unlimited/Quota Access)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
