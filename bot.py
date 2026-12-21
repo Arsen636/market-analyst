@@ -52,6 +52,7 @@ LOCALES = {
         'custdev_prompt': "📝 Укажите тему или суть вашего продукта для генерации вопросов CustDev.\nНапример: «Сервис профориентации для школьников и родителей».",
         'custdev_wait': "📝 ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...",
         'scanning': "⏳ Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country})... Занимает 10-15 сек...",
+        'short_input_warning': "💡 Пожалуйста, опишите вашу идею подробнее (как минимум 1 полноценное предложение).",
         'paywall': (
             "🔒 Бесплатный лимит анализов исчерпан.\n\n"
             "Для получения пакета из {count} полных анализов необходимо оплатить доступ.\n\n"
@@ -68,8 +69,9 @@ LOCALES = {
         'access_granted_user': "🎉 Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идей, поиска ниш и CustDev-сценариев.",
         'preset_manager': "Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}",
         'stars_title': "Пакет 10 анализов спроса",
-        'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идеек и ниш.",
+        'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
         'stars_label': "Пакет 10 анализов",
+        'lang_instruction': "ОТВЕЧАЙ СТРОГО НА РУССКОМ ЯЗЫКЕ. Не используй другие языки."
     },
     'kk': {
         'welcome': "🚀 AI Market Analyst жүйесіне қош келдіңіз!\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
@@ -85,6 +87,7 @@ LOCALES = {
         'custdev_prompt': "📝 CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.\nМысалы: «Оқушыларға арналған кәсіби бағдарлау сервисі».",
         'custdev_wait': "📝 ИИ «Анаңнан сұра» әдісі бойынша CustDev сценарийін жасауда...",
         'scanning': "⏳ Іздеу трендтерін (Google, Яндекс), әлеуметтік желілерді сканерлеудеміз ({country})... 10-15 сек алады...",
+        'short_input_warning': "💡 Өтініш, идеяңызды толығырақ сипаттаңыз (кемінде 1 толық сөйлем жазыңыз).",
         'paywall': (
             "🔒 Тегін талдау лимиті таусылды.\n\n"
             "{count} толық талдау пакетін алу үшін төлем жасау қажет.\n\n"
@@ -103,6 +106,7 @@ LOCALES = {
         'stars_title': "10 талдау пакеті",
         'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
         'stars_label': "10 талдау пакеті",
+        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА."
     },
     'en': {
         'welcome': "🚀 Welcome to AI Market Analyst!\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
@@ -111,13 +115,14 @@ LOCALES = {
         'btn_custdev': "📝 CustDev Interview Script",
         'btn_lang': "🌐 Language / Тіл / Язык",
         'select_region': "🌍 Select the region and currency for your analysis:",
-        'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED»:",
+        'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED)»:",
         'describe_idea': "💡 Describe your business idea in 1-2 sentences.\nExample: «Automated IELTS essay checking service».",
         'niche_prompt': "🎯 Enter your interests, skills, starting budget, and country.\nExample: «IT & language domain, budget $500, Kazakhstan».",
         'niche_wait': "🔍 AI is scanning market trends (Google, Yandex, Social media) for TOP-3 niches...",
         'custdev_prompt': "📝 Enter your product topic to generate CustDev questions.\nExample: «Career guidance service for students».",
         'custdev_wait': "📝 AI is composing CustDev script using 'The Mom Test' methodology...",
         'scanning': "⏳ Scanning search trends (Google, Yandex), social media and web sources ({country})... Takes 10-15 sec...",
+        'short_input_warning': "💡 Please describe your idea in more detail (at least 1 full sentence).",
         'paywall': (
             "🔒 Free limit exhausted.\n\n"
             "To get a package of {count} full analyses, please unlock access.\n\n"
@@ -136,6 +141,7 @@ LOCALES = {
         'stars_title': "Package of 10 analyses",
         'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
         'stars_label': "10 analyses package",
+        'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE RUSSIAN OR ANY OTHER LANGUAGE."
     }
 }
 
@@ -325,8 +331,8 @@ def fetch_live_web_search(query: str, country_name: str = "Казахстан") 
 SYSTEM_VALIDATE_PROMPT = """
 Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
-СТРОГИЕ ТРЕБОВАНИЯ К ФОРМАТИРОВАНИЮ И ЯЗЫКУ:
-1. Пиши ёмко, простым и понятным языком на языке пользователя ({LANG}).
+СТРОГИЕ ТРЕБОВАНИЯ К ЯЗЫКУ И ФОРМАТИРОВАНИЮ:
+1. {LANG_INSTRUCTION}
 2. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать элементы форматирования Markdown и спецсимволы:
    - НЕ используй двойные звездочки ** (запрещено выделять текст жирным)
    - НЕ используй решетки ### (запрещено создавать заголовки через ###)
@@ -377,12 +383,14 @@ SYSTEM_VALIDATE_PROMPT = """
 SYSTEM_NICHE_PROMPT = """
 Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
 На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
+{LANG_INSTRUCTION}
 Пиши лаконично, понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
 """
 
 SYSTEM_CUSTDEV_PROMPT = """
 Ты — эксперт по CustDev ("Спроси маму").
 Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
+{LANG_INSTRUCTION}
 Пиши понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
 """
 
@@ -526,7 +534,7 @@ async def cmd_grant(message: types.Message):
         except Exception as e:
             logging.warning(f"Не удалось отправить уведомление пользователю {target_id}: {e}")
     else:
-        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)")
+        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)!")
 
 # ----------------------------------------------------------------------
 # 8. МГНОВЕННЫЕ УВЕДОМЛЕНИЯ АДМИНУ И TELEGRAM STARS
@@ -697,6 +705,10 @@ async def process_idea(message: types.Message, state: FSMContext):
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
+    if len(user_idea) < 5:
+        await message.answer(loc['short_input_warning'])
+        return
+
     data = await state.get_data()
     geo_code = data.get("geo", "KZ")
     currency = data.get("currency", "KZT")
@@ -715,7 +727,7 @@ async def process_idea(message: types.Message, state: FSMContext):
         f"{web_info}\n"
         f"-----------------------------------\n"
     )
-    prompt = f"{SYSTEM_VALIDATE_PROMPT.format(LANG=lang)}\n{live_context}\n\nБИЗНЕС-ИДЕЯ ПОЛЬЗОВАТЕЛЯ:\n{user_idea}"
+    prompt = f"{SYSTEM_VALIDATE_PROMPT.format(LANG_INSTRUCTION=loc['lang_instruction'])}\n{live_context}\n\nБИЗНЕС-ИДЕЯ ПОЛЬЗОВАТЕЛЯ:\n{user_idea}"
 
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
@@ -746,8 +758,12 @@ async def process_niche(message: types.Message, state: FSMContext):
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
+    if len(params) < 5:
+        await message.answer(loc['short_input_warning'])
+        return
+
     wait_msg = await message.answer(loc['niche_wait'])
-    prompt = f"Ты — тренд-аналитик. Язык вывода: {lang}. Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
+    prompt = f"Ты — тренд-аналитик. {loc['lang_instruction']} Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -777,8 +793,12 @@ async def process_custdev(message: types.Message, state: FSMContext):
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
+    if len(topic) < 5:
+        await message.answer(loc['short_input_warning'])
+        return
+
     wait_msg = await message.answer(loc['custdev_wait'])
-    prompt = f"Ты — эксперт по CustDev. Язык вывода: {lang}. Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
+    prompt = f"Ты — эксперт по CustDev. {loc['lang_instruction']} Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -801,7 +821,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v11 Full Clean Output & 100% Multilingual)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v12 Strict Language Control & Short Input Guard)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
