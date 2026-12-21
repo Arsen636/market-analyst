@@ -5,9 +5,9 @@ import asyncio
 import sqlite3
 import requests
 import time
-from http.server import HTTPServer, BaseHTTPRequestHandler
 import re
 from urllib.parse import quote
+from http.server import HTTPServer, BaseHTTPRequestHandler
 
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
@@ -178,17 +178,16 @@ def fetch_live_web_search(query: str, country_name: str = "Казахстан") 
 SYSTEM_VALIDATE_PROMPT = """
 Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
-ТРЕБОВАНИЯ К ПОНЯТНОСТИ И ФОРМАТИРОВАНИЮ:
-1. Пиши ёмко, но максимально ПОНЯТНО на русском языке.
-2. ОБЯЗАТЕЛЬНО расшифровывай все термины на русском языке:
-   - COGS — Себестоимость (раскрывай в скобках конкретные затраты именно для этой идеи)
-   - MRR — Ежемесячная выручка от подписок
-   - CAC — Стоимость привлечения 1 клиента
-   - JTBD — На какую задачу/работу клиент нанимает продукт
-   - MVP — Минимальный тестовый продукт
-3. Запрещено использовать непонятные сокращения (вроде "к/к" — пиши полностью: "конкуренты").
-4. В разделе себестоимости COGS указывай в скобках понятные составляющие (например: расходы на сервер, токен API, логистику, сырье).
-5. Не используй декоративные эмодзи и Markdown-разделители (---, ###, `).
+ТРЕБОВАНИЯ К ПОНЯТНОСТИ И ПРОСТОТЕ ЯЗЫКА:
+1. Пиши ёмко, простым и понятным русским языком без лишних англицизмов и аббревиатур.
+2. НЕ используй английские аббревиатуры в заголовках (НЕ пиши "COGS", "MRR", "CAC"). Пиши их понятными русскими выражениями:
+   - "Себестоимость 1 продажи:" (в скобках обязательно раскрой конкретные статьи расходов: сервер, API-токены, сырье, логистика)
+   - "Рекомендуемая цена продажи и регулярный месячный доход:"
+   - "Предельная стоимость привлечения 1 клиента:"
+   - "Матрица JTBD (Jobs-To-Be-Done / на какую «работу» клиент нанимает продукт):"
+   - "План теста спроса без продукта (MVP за 24 часа):" (с понятным пояснением проверки спроса до разработки)
+3. Запрещено использовать непонятные сокращения (вроде "к/к" — пиши полностью: "конкуренты" или "ключевые поисковые запросы").
+4. Не используй декоративные эмодзи и Markdown-разделители (---, ###, `).
 
 СТРУКТУРА ОТЧЕТА:
 
@@ -207,17 +206,17 @@ SYSTEM_VALIDATE_PROMPT = """
 - 3 цитаты/фразы клиентов для рекламы.
 
 4. РАСЧЕТ ЮНИТ-ЭКОНОМИКИ
-- Себестоимость COGS (с расшифровкой конкретных статей расходов в скобках).
-- Рекомендуемая цена продажи и ожидаемая ежемесячная выручка MRR.
+- Себестоимость 1 продажи (с расшифровкой конкретных статей затрат в скобках).
+- Рекомендуемая цена продажи и регулярный месячный доход.
 - Маржинальность (%) и чистая прибыль со 100 продаж.
-- Стоимость привлечения 1 клиента (CAC).
+- Предельная стоимость привлечения 1 клиента.
 
-5. ПЛАН СУХОГО ТЕСТА (MVP)
+5. ПЛАН ТЕСТА СПРОСА БЕЗ ПРОДУКТА (MVP ЗА 24 ЧАСА)
 - 1 продающий оффер (Заголовок + Текст).
-- План проведения Smoke-теста за 24 часа.
+- Пошаговый план экспресс-проверки спроса.
 
-6. МАТРИЦА JTBD И 3 РИСКА
-- Формулировка JTBD (на какую задачу клиент "нанимает" продукт).
+6. МАТРИЦА JTBD (JOBS-TO-BE-DONE) И 3 РИСКА
+- На какую "работу" клиент нанимает продукт.
 - 3 главных риска и их нейтрализация.
 
 ИТОГОВЫЙ ВЕРДИКТ: Зеленый свет / Желтый свет / Красный свет (и 1 короткое пояснение).
@@ -226,7 +225,7 @@ SYSTEM_VALIDATE_PROMPT = """
 SYSTEM_NICHE_PROMPT = """
 Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
 На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
-Пиши лаконично, понятным языком, расшифровывай аббревиатуры (COGS, CAC, MRR), без эмодзи и без Markdown-разделителей.
+Пиши лаконично, понятным языком без непонятных англицизмов, без эмодзи и без Markdown-разделителей.
 """
 
 SYSTEM_CUSTDEV_PROMPT = """
@@ -304,10 +303,11 @@ def get_region_keyboard():
     ])
 
 async def show_paywall(message: types.Message, user_id: int):
-    clean_admin = ADMIN_USERNAME.replace('@', '').strip()
-    preset_text = quote(f"Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}")
-    tg_url = f"[suspicious link removed]{clean_admin}?text={preset_text}"
-    
+    admin_clean = ADMIN_USERNAME.replace('@', '').strip()
+    preset = f"Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}"
+    encoded_text = quote(preset)
+    tg_url = "https://" + "t.me/" + admin_clean + "?text=" + encoded_text
+
     pay_text = (
         f"🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
         f"Для полного анализа новых бизнес-идей, поиска ниш и составления CustDev-сценариев необходимо оплатить доступ.\n\n"
@@ -337,24 +337,22 @@ async def cmd_start(message: types.Message, state: FSMContext):
 @dp.message(Command("grant"))
 async def cmd_grant(message: types.Message):
     digits = re.findall(r'\d+', message.text)
-    
     if digits:
         target_id = int(digits[0])
         grant_paid_access(target_id)
         await message.answer(f"✅ Пользователю `{target_id}` успешно выдан полный доступ!", parse_mode="Markdown")
-        
-        # Автоматическое уведомление пользователя
+
         try:
             await bot.send_message(
                 target_id,
                 "🎉 **Вам успешно выдан полный доступ к AI Market Analyst!**\n\n"
-                "Теперь вы можете без ограничений анализировать новые бизнес-идеи, искать ниши и составлять CustDev-сценарии.\n"
-                "Нажмите кнопку ниже, чтобы начать:",
+                "Теперь вы можете без ограничений анализировать новые бизнес-идей, искать ниши и составлять CustDev-сценарии.\n"
+                "Выберите нужное действие из меню ниже:",
                 reply_markup=get_main_keyboard(),
                 parse_mode="Markdown"
             )
         except Exception as e:
-            logging.warning(f"Не удалось отправить сообщение пользователю {target_id}: {e}")
+            logging.warning(f"Не удалось отправить уведомление пользователю {target_id}: {e}")
     else:
         await message.answer("⚠️ Ошибка. Укажите ID: `/grant 5062716686`", parse_mode="Markdown")
 
@@ -493,9 +491,6 @@ async def process_custdev(message: types.Message, state: FSMContext):
     await send_long_message(message, report_text, reply_markup=get_main_keyboard())
     await state.clear()
 
-# ----------------------------------------------------------------------
-# 8. ЗАПУСК
-# ----------------------------------------------------------------------
 @dp.message()
 async def fallback_handler(message: types.Message, state: FSMContext):
     current_state = await state.get_state()
@@ -506,13 +501,16 @@ async def fallback_handler(message: types.Message, state: FSMContext):
             "Выберите нужное действие из меню ниже:"
         )
         await message.answer(welcome_text, reply_markup=get_main_keyboard(), parse_mode="Markdown")
-        
+
+# ----------------------------------------------------------------------
+# 8. ЗАПУСК
+# ----------------------------------------------------------------------
 async def main():
     logging.basicConfig(level=logging.INFO)
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Clear Terms)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Clean Text & Safe Paywall)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
