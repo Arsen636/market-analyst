@@ -39,99 +39,99 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # ----------------------------------------------------------------------
 LOCALES = {
     'ru': {
-        'welcome': "🚀 **Приветствуем в AI Market Analyst!**\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
+        'welcome': "🚀Приветствуем в AI Market Analyst!\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
         'btn_niche': "🔍 Найти востребованную нишу (Нет идеи)",
         'btn_validate': "📊 Проверить мою идею (6 методов)",
         'btn_custdev': "📝 Сценарий CustDev-интервью",
         'btn_lang': "🌐 Язык / Тіл / Language",
-        'select_region': "🌍 **Выберите регион и валюту анализа вашей бизнес-идеи:**",
-        'custom_region_prompt': "✏️ **Напишите целевой регион и валюту.**\nНапример: *«Турция (TRY)»* или *«ОАЭ (AED)»*:",
-        'describe_idea': "💡 **Опишите вашу бизнес-идею в 1-2 предложениях.**\nНапример: *«Сервис автоматической проверки эссе к IELTS»*.",
-        'niche_prompt': "🎯 **Напишите ваши интересы, навыки, стартовый бюджет и страну.**\nНапример: *«Интересна сфера IT и языков, бюджет 500$, регион Казахстан»*.",
-        'niche_wait': "🔍 **ИИ сканирует рынок (Google, Яндекс, соцсети) и подбирает TOP-3 востребованные ниши...**",
-        'custdev_prompt': "📝 **Укажите тему или суть вашего продукта для генерации вопросов CustDev.**\nНапример: *«Сервис профориентации для школьников и родителей»*.",
-        'custdev_wait': "📝 **ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...**",
-        'scanning': "⏳ **Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country})... Занимает 10-15 сек...**",
+        'select_region': "🌍 Выберите регион и валюту анализа вашей бизнес-идеи:",
+        'custom_region_prompt': "✏️ Напишите целевой регион и валюту.\nНапример: «Турция (TRY)» или «ОАЭ (AED)»:",
+        'describe_idea': "💡 Опишите вашу бизнес-идею в 1-2 предложениях.\nНапример: «Сервис автоматической проверки эссе к IELTS».",
+        'niche_prompt': "🎯 Напишите ваши интересы, навыки, стартовый бюджет и страну.\nНапример: «Интересна сфера IT и языков, бюджет 500$, регион Казахстан».",
+        'niche_wait': "🔍 ИИ сканирует рынок (Google, Яндекс, соцсети) и подбирает TOP-3 востребованные ниши...",
+        'custdev_prompt': "📝 Укажите тему или суть вашего продукта для генерации вопросов CustDev.\nНапример: «Сервис профориентации для школьников и родителей».",
+        'custdev_wait': "📝 ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...",
+        'scanning': "⏳ Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country})... Занимает 10-15 сек...",
         'paywall': (
-            "🔒 **Бесплатный лимит анализов исчерпан.**\n\n"
-            "Для получения пакета из **{count} полных анализов** необходимо оплатить доступ.\n\n"
-            "💳 **Для Казахстана (Kaspi):** {price_kzt}\n"
-            "📱 **Kaspi Перевод:** `{kaspi}`\n"
-            "⭐ **Telegram Stars (Все страны):** {stars} Stars (≈2 500 ₸)\n"
-            "🆔 **Ваш Telegram ID:** `{user_id}`\n\n"
-            "После оплаты Kaspi нажмите **«✅ Я оплатил (Kaspi)»**, чтобы администратор получил уведомление!"
+            "🔒 Бесплатный лимит анализов исчерпан.\n\n"
+            "Для получения пакета из {count} полных анализов необходимо оплатить доступ.\n\n"
+            "💳 Для Казахстана (Kaspi): {price_kzt}\n"
+            "📱 Kaspi Перевод: {kaspi}\n"
+            "⭐ Telegram Stars (Все страны): {stars} Stars (≈2 500 ₸)\n"
+            "🆔 Ваш Telegram ID: {user_id}\n\n"
+            "После оплаты Kaspi нажмите «✅ Я оплатил (Kaspi)», чтобы администратор получил уведомление!"
         ),
         'btn_manager': "💬 Написать менеджеру",
         'btn_i_paid': "✅ Я оплатил (Kaspi)",
         'btn_stars': "⭐ Оплатить 280 Telegram Stars",
-        'paid_notified': "✅ **Уведомление об оплате отправлено администратору!**\nДоступ откроется сразу после проверки чека.",
-        'access_granted_user': "🎉 **Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!**\nИспользуйте их для проверки бизнес-идей, поиска ниш и CustDev-сценариев.",
+        'paid_notified': "✅ Уведомление об оплате отправлено администратору!\nДоступ откроется сразу после проверки чека.",
+        'access_granted_user': "🎉 Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идей, поиска ниш и CustDev-сценариев.",
         'preset_manager': "Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}",
         'stars_title': "Пакет 10 анализов спроса",
-        'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
+        'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идеек и ниш.",
         'stars_label': "Пакет 10 анализов",
     },
     'kk': {
-        'welcome': "🚀 **AI Market Analyst жүйесіне кош келдіңіз!**\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
+        'welcome': "🚀 AI Market Analyst жүйесіне қош келдіңіз!\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
         'btn_niche': "🔍 Сұранысқа ие тауашаны табу (Идея жоқ)",
         'btn_validate': "📊 Идеяны тексеру (6 әдіс)",
         'btn_custdev': "📝 CustDev-сұхбат сценарийі",
         'btn_lang': "🌐 Язык / Тіл / Language",
-        'select_region': "🌍 **Бизнес-идеяны талдау аймағы мен валютасын таңдаңыз:**",
-        'custom_region_prompt': "✏️ **Мақсатты аймақ пен валютаны жазыңыз.**\nМысалы: *«Түркия (TRY)»* немесе *«ӘМІРЛІКТЕР (AED)»*:",
-        'describe_idea': "💡 **Бизнес-идеяңызды 1-2 сөйлеммен сипаттаңыз.**\nМысалы: *«IELTS эсселерін автоматты тексеру сервисі»*.",
-        'niche_prompt': "🎯 **Қызығушылықтарыңызды, дағдыларыңызды, бастапқы бюджетіңіз бен еліңізді жазыңыз.**\nМысалы: *«IT және тілдер саласы, бюджет 500$, Қазақстан»*.",
-        'niche_wait': "🔍 **ИИ нарықты (Google, Яндекс, әлеуметтік желілер) сканерлеуде және ТОП-3 тауашаны таңдауда...**",
-        'custdev_prompt': "📝 **CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.**\nМысалы: *«Оқушыларға арналған кәсіби бағдарлау сервисі»*.",
-        'custdev_wait': "📝 **ИИ «Анаңнан сұра» әдісі бойынша CustDev сценарийін жасауда...**",
-        'scanning': "⏳ **Іздеу трендтерін (Google, Яндекс), әлеуметтік желілерді сканерлеудеміз ({country})... 10-15 сек алады...**",
+        'select_region': "🌍 Бизнес-идеяны талдау аймағы мен валютасын таңдаңыз:",
+        'custom_region_prompt': "✏️ Мақсатты аймақ пен валютаны жазыңыз.\nМысалы: «Түркия (TRY)» немесе «ӘМІРЛІКТЕР (AED)»:",
+        'describe_idea': "💡 Бизнес-идеяңызды 1-2 сөйлеммен сипаттаңыз.\nМысалы: «IELTS эсселерін автоматты тексеру сервисі».",
+        'niche_prompt': "🎯 Қызығушылықтарыңызды, дағдыларыңызды, бастапқы бюджетіңіз бен еліңізді жазыңыз.\nМысалы: «IT және тілдер саласы, бюджет 500$, Қазақстан».",
+        'niche_wait': "🔍 ИИ нарықты (Google, Яндекс, әлеуметтік желілер) сканерлеуде және ТОП-3 тауашаны таңдауда...",
+        'custdev_prompt': "📝 CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.\nМысалы: «Оқушыларға арналған кәсіби бағдарлау сервисі».",
+        'custdev_wait': "📝 ИИ «Анаңнан сұра» әдісі бойынша CustDev сценарийін жасауда...",
+        'scanning': "⏳ Іздеу трендтерін (Google, Яндекс), әлеуметтік желілерді сканерлеудеміз ({country})... 10-15 сек алады...",
         'paywall': (
-            "🔒 **Тегін талдау лимиті таусылды.**\n\n"
-            "**{count} толық талдау** пакетін алу үшін төлем жасау қажет.\n\n"
-            "💳 **Қазақстан үшін (Kaspi):** {price_kzt}\n"
-            "📱 **Kaspi Аударым:** `{kaspi}`\n"
-            "⭐ **Telegram Stars төлемі (Барлық елдер):** {stars} Stars (≈2 500 ₸)\n"
-            "🆔 **Сіздің Telegram ID:** `{user_id}`\n\n"
-            "Kaspi арқылы төлем жасаған соң **«✅ Төледім (Kaspi)»** батырмасын басыңыз!"
+            "🔒 Тегін талдау лимиті таусылды.\n\n"
+            "{count} толық талдау пакетін алу үшін төлем жасау қажет.\n\n"
+            "💳 Қазақстан үшін (Kaspi): {price_kzt}\n"
+            "📱 Kaspi Аударым: {kaspi}\n"
+            "⭐ Telegram Stars төлемі (Барлық елдер): {stars} Stars (≈2 500 ₸)\n"
+            "🆔 Сіздің Telegram ID: {user_id}\n\n"
+            "Kaspi арқылы төлем жасаған соң «✅ Төледім (Kaspi)» батырмасын басыңыз!"
         ),
         'btn_manager': "💬 Менеджерге жазу",
         'btn_i_paid': "✅ Төледім (Kaspi)",
         'btn_stars': "⭐ 280 Telegram Stars арқылы төлеу",
-        'paid_notified': "✅ **Төлем туралы хабарлама администраторға жіберілді!**\nЧек тексерілгеннен кейін қолжетімділік ашылады.",
-        'access_granted_user': "🎉 **Сізге AI Market Analyst жүйесінде {count} талдау пакеті берілді!**",
+        'paid_notified': "✅ Төлем туралы хабарлама администраторға жіберілді!\nЧек тексерілгеннен кейін қолжетімділік ашылады.",
+        'access_granted_user': "🎉 Сізге AI Market Analyst жүйесінде {count} талдау пакеті берілді!",
         'preset_manager': "Сәлеметсіз бе! Мен ботқа кіру ақысын төледім. Менің Telegram ID: {user_id}",
         'stars_title': "10 талдау пакеті",
         'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
         'stars_label': "10 талдау пакеті",
     },
     'en': {
-        'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
+        'welcome': "🚀 Welcome to AI Market Analyst!\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
         'btn_niche': "🔍 Find High-Demand Niche (No Idea)",
         'btn_validate': "📊 Validate My Idea (6 Frameworks)",
         'btn_custdev': "📝 CustDev Interview Script",
         'btn_lang': "🌐 Language / Тіл / Язык",
-        'select_region': "🌍 **Select the region and currency for your analysis:**",
-        'custom_region_prompt': "✏️ **Enter target region and currency.**\nExample: *«Turkey (TRY)»* or *«UAE (AED)»*:",
-        'describe_idea': "💡 **Describe your business idea in 1-2 sentences.**\nExample: *«Automated IELTS essay checking service»*.",
-        'niche_prompt': "🎯 **Enter your interests, skills, starting budget, and country.**\nExample: *«IT & language domain, budget $500, Kazakhstan»*.",
-        'niche_wait': "🔍 **AI is scanning market trends (Google, Yandex, Social media) for TOP-3 niches...**",
-        'custdev_prompt': "📝 **Enter your product topic to generate CustDev questions.**\nExample: *«Career guidance service for students»*.",
-        'custdev_wait': "📝 **AI is composing CustDev script using 'The Mom Test' methodology...**",
-        'scanning': "⏳ **Scanning search trends (Google, Yandex), social media and web sources ({country})... Takes 10-15 sec...**",
+        'select_region': "🌍 Select the region and currency for your analysis:",
+        'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED»:",
+        'describe_idea': "💡 Describe your business idea in 1-2 sentences.\nExample: «Automated IELTS essay checking service».",
+        'niche_prompt': "🎯 Enter your interests, skills, starting budget, and country.\nExample: «IT & language domain, budget $500, Kazakhstan».",
+        'niche_wait': "🔍 AI is scanning market trends (Google, Yandex, Social media) for TOP-3 niches...",
+        'custdev_prompt': "📝 Enter your product topic to generate CustDev questions.\nExample: «Career guidance service for students».",
+        'custdev_wait': "📝 AI is composing CustDev script using 'The Mom Test' methodology...",
+        'scanning': "⏳ Scanning search trends (Google, Yandex), social media and web sources ({country})... Takes 10-15 sec...",
         'paywall': (
-            "🔒 **Free limit exhausted.**\n\n"
-            "To get a package of **{count} full analyses**, please unlock access.\n\n"
-            "💳 **Kazakhstan (Kaspi):** {price_kzt}\n"
-            "📱 **Kaspi Transfer:** `{kaspi}`\n"
-            "⭐ **Telegram Stars (Global):** {stars} Stars (≈2,500 KZT)\n"
-            "🆔 **Your Telegram ID:** `{user_id}`\n\n"
-            "After Kaspi payment, click **«✅ I Paid (Kaspi)»** to notify the admin!"
+            "🔒 Free limit exhausted.\n\n"
+            "To get a package of {count} full analyses, please unlock access.\n\n"
+            "💳 Kazakhstan (Kaspi): {price_kzt}\n"
+            "📱 Kaspi Transfer: {kaspi}\n"
+            "⭐ Telegram Stars (Global): {stars} Stars (≈2,500 KZT)\n"
+            "🆔 Your Telegram ID: {user_id}\n\n"
+            "After Kaspi payment, click «✅ I Paid (Kaspi)» to notify the admin!"
         ),
         'btn_manager': "💬 Contact Manager",
         'btn_i_paid': "✅ I Paid (Kaspi)",
         'btn_stars': "⭐ Pay 280 Telegram Stars",
-        'paid_notified': "✅ **Payment notification sent to admin!**\nAccess will be granted upon verification.",
-        'access_granted_user': "🎉 **You have been granted access to {count} analyses in AI Market Analyst!**",
+        'paid_notified': "✅ Payment notification sent to admin!\nAccess will be granted upon verification.",
+        'access_granted_user': "🎉 You have been granted access to {count} analyses in AI Market Analyst!",
         'preset_manager': "Hello! I paid for bot access. My Telegram ID: {user_id}",
         'stars_title': "Package of 10 analyses",
         'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
@@ -325,17 +325,21 @@ def fetch_live_web_search(query: str, country_name: str = "Казахстан") 
 SYSTEM_VALIDATE_PROMPT = """
 Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
-ТРЕБОВАНИЯ К ПОНЯТНОСТИ И ОФОРМЛЕНИЮ:
+СТРОГИЕ ТРЕБОВАНИЯ К ФОРМАТИРОВАНИЮ И ЯЗЫКУ:
 1. Пиши ёмко, простым и понятным языком на языке пользователя ({LANG}).
-2. Форматируй текст аккуратными абзацами с понятными межстрочными отступами для удобного чтения в мобильном Telegram.
-3. НЕ используй английские аббревиатуры в заголовках (НЕ пиши "COGS", "MRR", "CAC", "JTBD"). Пиши их понятными выражениями:
-   - "Себестоимость 1 продажи:" (в скобках обязательно раскрой конкретные статьи расходов)
+2. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать элементы форматирования Markdown и спецсимволы:
+   - НЕ используй двойные звездочки ** (запрещено выделять текст жирным)
+   - НЕ используй решетки ### (запрещено создавать заголовки через ###)
+   - НЕ используй разделители --- или ----------
+   - НЕ используй вертикальные черты |
+3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать эмодзи (📊, 🔍, 📱, 💬, 🧪, 🎯 и любые другие).
+4. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать английские аббревиатуры и термины в скобках (НЕ пиши "(COGS)", "(MRR)", "(CAC)", "(JTBD)", "(Unit Economics)", "(Price)", "(Social Listening)"). Пиши их только понятными выражениями на языке вывода:
+   - "Себестоимость 1 продажи:" (в скобках раскрой конкретные статьи расходов)
    - "Рекомендуемая цена продажи и регулярный месячный доход:"
    - "Предельная стоимость привлечения 1 клиента:"
-   - "Матрица задач клиента (на какую «работу» клиент нанимает продукт):"
+   - "Матрица задач клиента (на какую работу клиент нанимает продукт):"
    - "План теста спроса без продукта (MVP за 24 часа):"
-4. Запрещено использовать неясные сокращения (вроде "к/к" — пиши полностью: "конкуренты").
-5. Не используй декоративные эмодзи и Markdown-разделители (---, ###, `).
+5. Запрещено использовать неясные сокращения (вроде "к/к" — пиши полностью: "конкуренты").
 
 СТРУКТУРА ОТЧЕТА:
 
@@ -364,10 +368,22 @@ SYSTEM_VALIDATE_PROMPT = """
 - Пошаговый план экспресс-проверки спроса.
 
 6. МАТРИЦА ЗАДАЧ КЛИЕНТА И 3 РИСКА
-- На какую "работу" клиент нанимает продукт.
+- На какую работу клиент нанимает продукт.
 - 3 главных риска и их нейтрализация.
 
 ИТОГОВЫЙ ВЕРДИКТ: Зеленый свет / Желтый свет / Красный свет (и 1 короткое пояснение).
+"""
+
+SYSTEM_NICHE_PROMPT = """
+Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
+На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
+Пиши лаконично, понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
+"""
+
+SYSTEM_CUSTDEV_PROMPT = """
+Ты — эксперт по CustDev ("Спроси маму").
+Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
+Пиши понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
 """
 
 # ----------------------------------------------------------------------
@@ -418,7 +434,7 @@ async def show_paywall(message: types.Message, user_id: int, lang: str = 'ru'):
         [InlineKeyboardButton(text=loc['btn_i_paid'], callback_data=f"notify_paid_{user_id}")],
         [InlineKeyboardButton(text=loc['btn_stars'], callback_data="buy_stars")]
     ])
-    await message.answer(pay_text, reply_markup=keyboard, parse_mode="Markdown")
+    await message.answer(pay_text, reply_markup=keyboard)
 
 def call_groq_api(prompt: str) -> str:
     clean_key = GROQ_API_KEY.strip() if GROQ_API_KEY else ""
@@ -449,10 +465,7 @@ def call_groq_api(prompt: str) -> str:
 
 async def send_long_message(message: types.Message, text: str, reply_markup=None):
     if len(text) <= 4000:
-        try:
-            await message.answer(text, reply_markup=reply_markup, parse_mode="Markdown")
-        except Exception:
-            await message.answer(text, reply_markup=reply_markup)
+        await message.answer(text, reply_markup=reply_markup)
         return
 
     chunks = []
@@ -465,10 +478,7 @@ async def send_long_message(message: types.Message, text: str, reply_markup=None
 
     for i, chunk in enumerate(chunks):
         markup = reply_markup if i == len(chunks) - 1 else None
-        try:
-            await message.answer(chunk, reply_markup=markup, parse_mode="Markdown")
-        except Exception:
-            await message.answer(chunk, reply_markup=markup)
+        await message.answer(chunk, reply_markup=markup)
 
 # ----------------------------------------------------------------------
 # 7. ОБРАБОТЧИКИ КОМАНД И ЯЗЫКА
@@ -478,21 +488,21 @@ async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     lang = get_user_language(message.from_user.id)
     loc = LOCALES.get(lang, LOCALES['ru'])
-    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
+    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
 
 @dp.callback_query(F.data == "mode_change_lang")
 async def choose_lang_menu(callback: types.CallbackQuery):
     await callback.answer()
-    await callback.message.answer("🌐 **Выберите язык интерфейса / Тілді таңдаңыз / Choose language:**", reply_markup=get_lang_keyboard(), parse_mode="Markdown")
+    await callback.message.answer("🌐 Select language / Таңдаңыз / Выберите язык:", reply_markup=get_lang_keyboard())
 
 @dp.callback_query(F.data.startswith("set_lang_"))
 async def set_language_action(callback: types.CallbackQuery):
     lang_code = callback.data.replace("set_lang_", "")
     set_user_language(callback.from_user.id, lang_code)
-    await callback.answer("✅ Язык сохранён / Тіл сақталды / Language saved!")
+    await callback.answer("✅ Saved!")
 
     loc = LOCALES.get(lang_code, LOCALES['ru'])
-    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code), parse_mode="Markdown")
+    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code))
 
 @dp.message(Command("grant"))
 async def cmd_grant(message: types.Message):
@@ -505,19 +515,18 @@ async def cmd_grant(message: types.Message):
         lang = get_user_language(target_id)
         loc = LOCALES.get(lang, LOCALES['ru'])
 
-        await message.answer(f"✅ Пользователю `{target_id}` выдан пакет из {count} анализов!", parse_mode="Markdown")
+        await message.answer(f"✅ Пользователю `{target_id}` выдан пакет из {count} анализов!")
 
         try:
             await bot.send_message(
                 target_id,
                 loc['access_granted_user'].format(count=count),
-                reply_markup=get_main_keyboard(lang),
-                parse_mode="Markdown"
+                reply_markup=get_main_keyboard(lang)
             )
         except Exception as e:
             logging.warning(f"Не удалось отправить уведомление пользователю {target_id}: {e}")
     else:
-        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)", parse_mode="Markdown")
+        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)")
 
 # ----------------------------------------------------------------------
 # 8. МГНОВЕННЫЕ УВЕДОМЛЕНИЯ АДМИНУ И TELEGRAM STARS
@@ -531,9 +540,8 @@ async def notify_admin_payment(callback: types.CallbackQuery):
     loc = LOCALES.get(lang, LOCALES['ru'])
 
     await callback.answer()
-    await callback.message.answer(loc['paid_notified'], parse_mode="Markdown")
+    await callback.message.answer(loc['paid_notified'])
 
-    # Парсинг и отправка карточки заявки об оплате по Kaspi в ЛС Администратору
     admin_id_clean = None
     if ADMIN_CHAT_ID:
         digits = re.findall(r'\d+', str(ADMIN_CHAT_ID))
@@ -553,9 +561,9 @@ async def notify_admin_payment(callback: types.CallbackQuery):
             [InlineKeyboardButton(text=f"⚡️ Подтвердить и выдать {DEFAULT_PAID_TESTS} анализов", callback_data=f"admin_grant_{user_id}")]
         ])
         try:
-            await bot.send_message(chat_id=admin_id_clean, text=admin_alert, reply_markup=admin_kb, parse_mode="Markdown")
+            await bot.send_message(chat_id=admin_id_clean, text=admin_alert, reply_markup=admin_kb)
         except Exception as e:
-            logging.error(f"❌ Ошибка отправки алерту админу ({admin_id_clean}): {e}")
+            logging.error(f"❌ Ошибка отправки алерта админу ({admin_id_clean}): {e}")
     else:
         logging.warning("⚠️ Переменная ADMIN_CHAT_ID не задана в настройках Render!")
 
@@ -565,7 +573,7 @@ async def admin_one_click_grant(callback: types.CallbackQuery):
     grant_paid_access(target_id, DEFAULT_PAID_TESTS)
 
     await callback.answer("✅ Доступ успешно выдан!")
-    await callback.message.edit_text(f"✅ **Оплата Kaspi подтверждена! Пакет из {DEFAULT_PAID_TESTS} анализов успешно выдан пользователю `{target_id}`.**", parse_mode="Markdown")
+    await callback.message.edit_text(f"✅ **Оплата Kaspi подтверждена! Пакет из {DEFAULT_PAID_TESTS} анализов успешно выдан пользователю `{target_id}`.**")
 
     lang = get_user_language(target_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
@@ -573,8 +581,7 @@ async def admin_one_click_grant(callback: types.CallbackQuery):
         await bot.send_message(
             target_id,
             loc['access_granted_user'].format(count=DEFAULT_PAID_TESTS),
-            reply_markup=get_main_keyboard(lang),
-            parse_mode="Markdown"
+            reply_markup=get_main_keyboard(lang)
         )
     except Exception as e:
         logging.warning(f"Не удалось отправить уведомление {target_id}: {e}")
@@ -591,6 +598,7 @@ async def process_buy_stars(callback: types.CallbackQuery):
         title=loc['stars_title'],
         description=loc['stars_desc'],
         payload=f"stars_package_{callback.from_user.id}",
+        provider_token="",
         currency="XTR",
         prices=prices
     )
@@ -605,15 +613,12 @@ async def process_successful_payment(message: types.Message):
     user_name = message.from_user.full_name
     username = f"@{message.from_user.username}" if message.from_user.username else "Нет юзернейма"
 
-    # 1. Автоматическое начисление пакета анализов
     grant_paid_access(user_id, DEFAULT_PAID_TESTS)
 
-    # 2. Ответ пользователю на его языке
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
-    await message.answer(loc['access_granted_user'].format(count=DEFAULT_PAID_TESTS), reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
+    await message.answer(loc['access_granted_user'].format(count=DEFAULT_PAID_TESTS), reply_markup=get_main_keyboard(lang))
 
-    # 3. Мгновенное уведомление администратору об авто-оплате Stars
     admin_id_clean = None
     if ADMIN_CHAT_ID:
         digits = re.findall(r'\d+', str(ADMIN_CHAT_ID))
@@ -630,7 +635,7 @@ async def process_successful_payment(message: types.Message):
             f"✅ **Пакет из {DEFAULT_PAID_TESTS} анализов начислен автоматически!**"
         )
         try:
-            await bot.send_message(chat_id=admin_id_clean, text=admin_stars_alert, parse_mode="Markdown")
+            await bot.send_message(chat_id=admin_id_clean, text=admin_stars_alert)
         except Exception as e:
             logging.error(f"Ошибка отправки алерта админу по Stars: {e}")
 
@@ -650,7 +655,7 @@ async def start_validation(callback: types.CallbackQuery, state: FSMContext):
         return
 
     await callback.answer()
-    await callback.message.answer(loc['select_region'], reply_markup=get_region_keyboard(), parse_mode="Markdown")
+    await callback.message.answer(loc['select_region'], reply_markup=get_region_keyboard())
 
 @dp.callback_query(F.data.startswith("region_"))
 async def select_region(callback: types.CallbackQuery, state: FSMContext):
@@ -661,7 +666,7 @@ async def select_region(callback: types.CallbackQuery, state: FSMContext):
     if callback.data == "region_custom":
         await state.set_state(AnalystState.waiting_for_custom_region)
         await callback.answer()
-        await callback.message.answer(loc['custom_region_prompt'], parse_mode="Markdown")
+        await callback.message.answer(loc['custom_region_prompt'])
         return
 
     parts = callback.data.split("_")
@@ -673,7 +678,7 @@ async def select_region(callback: types.CallbackQuery, state: FSMContext):
     await state.set_state(AnalystState.waiting_for_idea)
     await callback.answer()
 
-    await callback.message.answer(f"📍 **Выбран регион / Өңір:** {country_name} ({currency})\n\n" + loc['describe_idea'], parse_mode="Markdown")
+    await callback.message.answer(f"📍 Region / Өңір / Регион: {country_name} ({currency})\n\n" + loc['describe_idea'])
 
 @dp.message(AnalystState.waiting_for_custom_region)
 async def process_custom_region(message: types.Message, state: FSMContext):
@@ -683,7 +688,7 @@ async def process_custom_region(message: types.Message, state: FSMContext):
 
     await state.update_data(geo="CUSTOM", currency=user_input, country_name=user_input)
     await state.set_state(AnalystState.waiting_for_idea)
-    await message.answer(f"📍 **Выбран регион:** {user_input}\n\n" + loc['describe_idea'], parse_mode="Markdown")
+    await message.answer(f"📍 Region / Өңір / Регион: {user_input}\n\n" + loc['describe_idea'])
 
 @dp.message(AnalystState.waiting_for_idea)
 async def process_idea(message: types.Message, state: FSMContext):
@@ -697,7 +702,7 @@ async def process_idea(message: types.Message, state: FSMContext):
     currency = data.get("currency", "KZT")
     country_name = data.get("country_name", "Казахстан")
 
-    wait_msg = await message.answer(loc['scanning'].format(country=country_name), parse_mode="Markdown")
+    wait_msg = await message.answer(loc['scanning'].format(country=country_name))
 
     trends_info = await asyncio.to_thread(fetch_google_trends, user_idea, geo_code)
     web_info = await asyncio.to_thread(fetch_live_web_search, user_idea, country_name)
@@ -732,7 +737,7 @@ async def start_niche_search(callback: types.CallbackQuery, state: FSMContext):
 
     await state.set_state(AnalystState.waiting_for_niche_params)
     await callback.answer()
-    await callback.message.answer(loc['niche_prompt'], parse_mode="Markdown")
+    await callback.message.answer(loc['niche_prompt'])
 
 @dp.message(AnalystState.waiting_for_niche_params)
 async def process_niche(message: types.Message, state: FSMContext):
@@ -741,8 +746,8 @@ async def process_niche(message: types.Message, state: FSMContext):
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
-    wait_msg = await message.answer(loc['niche_wait'], parse_mode="Markdown")
-    prompt = f"Ты — тренд-аналитик. Язык вывода: {lang}.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
+    wait_msg = await message.answer(loc['niche_wait'])
+    prompt = f"Ты — тренд-аналитик. Язык вывода: {lang}. Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -763,7 +768,7 @@ async def start_custdev(callback: types.CallbackQuery, state: FSMContext):
 
     await state.set_state(AnalystState.waiting_for_custdev_topic)
     await callback.answer()
-    await callback.message.answer(loc['custdev_prompt'], parse_mode="Markdown")
+    await callback.message.answer(loc['custdev_prompt'])
 
 @dp.message(AnalystState.waiting_for_custdev_topic)
 async def process_custdev(message: types.Message, state: FSMContext):
@@ -772,8 +777,8 @@ async def process_custdev(message: types.Message, state: FSMContext):
     lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
 
-    wait_msg = await message.answer(loc['custdev_wait'], parse_mode="Markdown")
-    prompt = f"Ты — эксперт по CustDev. Язык вывода: {lang}.\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
+    wait_msg = await message.answer(loc['custdev_wait'])
+    prompt = f"Ты — эксперт по CustDev. Язык вывода: {lang}. Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -786,7 +791,7 @@ async def fallback_handler(message: types.Message, state: FSMContext):
     if current_state is None:
         lang = get_user_language(message.from_user.id)
         loc = LOCALES.get(lang, LOCALES['ru'])
-        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
+        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
 
 # ----------------------------------------------------------------------
 # 10. ЗАПУСК
@@ -796,7 +801,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v10 100% Multilingual & Robust Admin Alerts)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v11 Full Clean Output & 100% Multilingual)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
