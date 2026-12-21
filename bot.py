@@ -25,7 +25,7 @@ from ddgs import DDGS
 ADMIN_USERNAME = "Zhomart773"  # Ваш Telegram username без @
 KASPI_PHONE = "+7 778 391 72 03"
 PRICE_KZT = "2 500 ₸"
-DEFAULT_PAID_TESTS = 10  # Начисляемое количество анализов за одну оплату (10 тестов)
+DEFAULT_PAID_TESTS = 10  # Количество анализов в одном пакете
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -33,7 +33,7 @@ MODEL_NAME = "qwen/qwen3.8-27b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
-# 2. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (УЧЕТ ОСТАТКА ПАКЕТА АНАЛИЗОВ)
+# 2. РАБОТА С БАЗОЙ ДАННЫХ SQLITE
 # ----------------------------------------------------------------------
 DB_PATH = "analyst_bot.db"
 
@@ -49,10 +49,8 @@ def init_db():
     ''')
     conn.commit()
     conn.close()
-    print("✅ База данных SQLite с учетом баланса анализов инициализирована!")
 
 def check_user_access(user_id: int) -> tuple[bool, int]:
-    """Возвращает (has_access: bool, remaining_paid_tests: int)"""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT free_tests_used, paid_tests_left FROM users WHERE user_id = ?", (user_id,))
@@ -62,7 +60,7 @@ def check_user_access(user_id: int) -> tuple[bool, int]:
         cursor.execute("INSERT INTO users (user_id, free_tests_used, paid_tests_left) VALUES (?, 0, 0)", (user_id,))
         conn.commit()
         conn.close()
-        return True, 0  # Бесплатная первая попытка
+        return True, 0
 
     free_used, paid_left = row
     conn.close()
@@ -114,7 +112,7 @@ def reset_user_access(user_id: int):
     conn.close()
 
 # ----------------------------------------------------------------------
-# 3. HEALTH-CHECK СЕРВЕР ДЛЯ RENDER И CRON-JOB
+# 3. HEALTH-CHECK СЕРВЕР ДЛЯ RENDER И UPTIMEROBOT
 # ----------------------------------------------------------------------
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -138,7 +136,6 @@ def run_health_check_server():
     port = int(os.getenv("PORT", 8080))
     try:
         server = HTTPServer(("", port), HealthCheckHandler)
-        print(f"🌐 Health-check сервер запущен на порту {port}!")
         server.serve_forever()
     except Exception as e:
         logging.error(f"❌ Ошибка запуска сервера: {e}")
@@ -147,10 +144,10 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
 # ----------------------------------------------------------------------
-# 4. FSM СОСТОЯНИЯ И ПАРСИНГ ЖИВЫХ ДАННЫХ
+# 4. FSM СОСТОЯНИЯ И ПАРСИНГ ДАННЫХ
 # ----------------------------------------------------------------------
 class AnalystState(StatesGroup):
-    waiting_for_region = State()
+    waiting_for_custom_region = State()
     waiting_for_idea = State()
     waiting_for_niche_params = State()
     waiting_for_custdev_topic = State()
@@ -158,7 +155,7 @@ class AnalystState(StatesGroup):
 def fetch_google_trends(keyword: str, geo: str = "KZ") -> str:
     try:
         pytrend = TrendReq(hl='ru-RU', tz=360, timeout=(5, 10))
-        geo_param = geo if geo != "CIS" else ""
+        geo_param = geo if geo not in ["CIS", "CUSTOM"] else ""
         pytrend.build_payload([keyword], cat=0, timeframe='today 12-m', geo=geo_param)
         df = pytrend.interest_over_time()
 
@@ -197,16 +194,17 @@ def fetch_live_web_search(query: str, country_name: str = "Казахстан") 
 SYSTEM_VALIDATE_PROMPT = """
 Ты — ведущий венчурный и продуктовый аналитик. Проведи 360-градусный анализ бизнес-идеи по 6 пунктам.
 
-ТРЕБОВАНИЯ К ПОНЯТНОСТИ И ПРОСТОТЕ ЯЗЫКА:
-1. Пиши ёмко, простым и понятным русским языком без лишних англицизмов и аббревиатур.
-2. НЕ используй английские аббревиатуры в заголовках (НЕ пиши "COGS", "MRR", "CAC"). Пиши их понятными русскими выражениями:
-   - "Себестоимость 1 продажи:" (в скобках обязательно раскрой конкретные статьи расходов: сервер, API-токены, сырье, логистика)
+ТРЕБОВАНИЯ К ПОНЯТНОСТИ И ОФОРМЛЕНИЮ:
+1. Пиши ёмко, простым и понятным русским языком.
+2. Форматируй текст аккуратными абзацами с понятными межстрочными отступами для удобного чтения в мобильном Telegram.
+3. НЕ используй английские аббревиатуры в заголовках (НЕ пиши "COGS", "MRR", "CAC", "JTBD"). Пиши их понятными русскими выражениями:
+   - "Себестоимость 1 продажи:" (в скобках обязательно раскрой конкретные статьи расходов)
    - "Рекомендуемая цена продажи и регулярный месячный доход:"
    - "Предельная стоимость привлечения 1 клиента:"
-   - "Матрица JTBD (Jobs-To-Be-Done / на какую «работу» клиент нанимает продукт):"
-   - "План теста спроса без продукта (MVP за 24 часа):" (с понятным пояснением проверки спроса до разработки)
-3. Запрещено использовать непонятные сокращения (вроде "к/к" — пиши полностью: "конкуренты" или "ключевые поисковые запросы").
-4. Не используй декоративные эмодзи и Markdown-разделители (---, ###, `).
+   - "Матрица задач клиента (на какую «работу» клиент нанимает продукт):"
+   - "План теста спроса без продукта (MVP за 24 часа):"
+4. Запрещено использовать неясные сокращения (вроде "к/к" — пиши полностью: "конкуренты").
+5. Не используй декоративные эмодзи и Markdown-разделители (---, ###, `).
 
 СТРУКТУРА ОТЧЕТА:
 
@@ -225,7 +223,7 @@ SYSTEM_VALIDATE_PROMPT = """
 - 3 цитаты/фразы клиентов для рекламы.
 
 4. РАСЧЕТ ЮНИТ-ЭКОНОМИКИ
-- Себестоимость 1 продажи (с расшифровкой конкретных статей затрат в скобках).
+- Себестоимость 1 продажи (с расшифровкой конкретных затрат в скобках).
 - Рекомендуемая цена продажи и регулярный месячный доход.
 - Маржинальность (%) и чистая прибыль со 100 продаж.
 - Предельная стоимость привлечения 1 клиента.
@@ -234,7 +232,7 @@ SYSTEM_VALIDATE_PROMPT = """
 - 1 продающий оффер (Заголовок + Текст).
 - Пошаговый план экспресс-проверки спроса.
 
-6. МАТРИЦА JTBD (JOBS-TO-BE-DONE) И 3 РИСКА
+6. МАТРИЦА ЗАДАЧ КЛИЕНТА И 3 РИСКА
 - На какую "работу" клиент нанимает продукт.
 - 3 главных риска и их нейтрализация.
 
@@ -244,13 +242,13 @@ SYSTEM_VALIDATE_PROMPT = """
 SYSTEM_NICHE_PROMPT = """
 Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
 На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
-Пиши лаконично, понятным языком без непонятных англицизмов, без эмодзи и без Markdown-разделителей.
+Пиши лаконично, понятным языком, аккуратными абзацами, без англицизмов, без эмодзи и разделителей.
 """
 
 SYSTEM_CUSTDEV_PROMPT = """
 Ты — эксперт по CustDev ("Спроси маму").
 Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
-Пиши понятным языком, без декоративных разделителей и эмодзи.
+Пиши понятным языком, аккуратными абзацами, без разделителей и эмодзи.
 """
 
 # ----------------------------------------------------------------------
@@ -296,7 +294,7 @@ def call_groq_api(prompt: str) -> str:
                 data = res.json()
                 return data["choices"][0]["message"]["content"]
             elif res.status_code == 429:
-                logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд... (Попытка {attempt + 1}/3)")
+                logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд...")
                 time.sleep(5)
             else:
                 return f"⚠️ Ошибка сервера ИИ ({res.status_code})"
@@ -318,7 +316,8 @@ def get_region_keyboard():
         [InlineKeyboardButton(text="🇰🇿 Казахстан (KZT)", callback_data="region_KZ_KZT_Казахстан")],
         [InlineKeyboardButton(text="🇷🇺 Россия (RUB)", callback_data="region_RU_RUB_Россия")],
         [InlineKeyboardButton(text="🇺🇿 Узбекистан (UZS/USD)", callback_data="region_UZ_UZS_Узбекистан")],
-        [InlineKeyboardButton(text="🌍 Весь СНГ (USD)", callback_data="region_CIS_USD_СНГ")]
+        [InlineKeyboardButton(text="🌍 Весь СНГ (USD)", callback_data="region_CIS_USD_СНГ")],
+        [InlineKeyboardButton(text="✏️ Указать другой регион", callback_data="region_custom")]
     ])
 
 async def show_paywall(message: types.Message, user_id: int):
@@ -367,7 +366,7 @@ async def cmd_grant(message: types.Message):
             await bot.send_message(
                 target_id,
                 f"🎉 **Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!**\n\n"
-                f"Теперь вы можете без ограничений анализировать бизнес-идеи, искать ниши и составлять CustDev-сценарии.\n"
+                f"Используйте их для проверки бизнес-идей, поиска ниш и составления CustDev-сценариев.\n"
                 f"Выберите нужное действие из меню ниже:",
                 reply_markup=get_main_keyboard(),
                 parse_mode="Markdown"
@@ -408,6 +407,12 @@ async def start_validation(callback: types.CallbackQuery, state: FSMContext):
 
 @dp.callback_query(F.data.startswith("region_"))
 async def select_region(callback: types.CallbackQuery, state: FSMContext):
+    if callback.data == "region_custom":
+        await state.set_state(AnalystState.waiting_for_custom_region)
+        await callback.answer()
+        await callback.message.answer("✏️ **Напишите целевой регион и валюту.**\nНапример: *«Турция (TRY)»* или *«ОАЭ (AED)»*:")
+        return
+
     parts = callback.data.split("_")
     geo_code = parts[1]
     currency = parts[2]
@@ -421,6 +426,18 @@ async def select_region(callback: types.CallbackQuery, state: FSMContext):
         f"📍 **Выбран регион:** {country_name} ({currency})\n\n"
         "💡 **Опишите вашу бизнес-идею в 1-2 предложениях.**\n"
         "Например: *«Сервис автоматической проверки эссе к IELTS»* или *«Доставка ПП-обедов в офисы»*.",
+        parse_mode="Markdown"
+    )
+
+@dp.message(AnalystState.waiting_for_custom_region)
+async def process_custom_region(message: types.Message, state: FSMContext):
+    user_input = message.text.strip()
+    await state.update_data(geo="CUSTOM", currency=user_input, country_name=user_input)
+    await state.set_state(AnalystState.waiting_for_idea)
+    await message.answer(
+        f"📍 **Выбран регион:** {user_input}\n\n"
+        "💡 **Опишите вашу бизнес-идею в 1-2 предложениях.**\n"
+        "Например: *«Сервис автоматической проверки эссе к IELTS»*.",
         parse_mode="Markdown"
     )
 
@@ -534,7 +551,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Unlimited/Quota Access)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - Custom Region & UX)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
