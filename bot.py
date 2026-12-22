@@ -24,7 +24,9 @@ from ddgs import DDGS
 # ----------------------------------------------------------------------
 ADMIN_USERNAME = "Zhomart773"  # Ваш Telegram username без @
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")  # Ваш цифровой Telegram ID админа
-KASPI_PHONE = "+7 778 391 72 03"
+BOT2_USERNAME = os.getenv("BOT2_USERNAME", "custdev_research_ai_bot")  # Юзернейм вашего Бота №2 без @
+
+KASPI_PHONE = os.getenv("KASPI_PHONE", "+7 778 391 72 03")
 PRICE_KZT = "2 500 ₸"
 PRICE_STARS = 280  # Эквивалент 2 500 ₸ (280 Telegram Stars)
 DEFAULT_PAID_TESTS = 10  # Количество анализов в одном пакете
@@ -32,17 +34,18 @@ DEFAULT_PAID_TESTS = 10  # Количество анализов в одном �
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
 # 2. МУЛЬТИЯЗЫЧНЫЙ ЛОКАЛИЗАТОР (RU / KK / EN)
 # ----------------------------------------------------------------------
 LOCALES = {
     'ru': {
-        'welcome': "🚀Приветствуем в AI Market Analyst!\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
+        'welcome': "🚀 **Приветствуем в AI Market Analyst!**\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
         'btn_niche': "🔍 Найти востребованную нишу (Нет идеи)",
         'btn_validate': "📊 Проверить мою идею (6 методов)",
         'btn_custdev': "📝 Сценарий CustDev-интервью",
+        'btn_bot2_link': "🤖 Провести живой опрос клиентов (Бот №2)",
         'btn_lang': "🌐 Язык / Тіл / Language",
         'select_region': "🌍 Выберите регион и валюту анализа вашей бизнес-идеи:",
         'custom_region_prompt': "✏️ Напишите целевой регион и валюту.\nНапример: «Турция (TRY)» или «ОАЭ (AED)»:",
@@ -84,10 +87,11 @@ LOCALES = {
         'selected_region_prefix': "📍 Выбран регион:",
     },
     'kk': {
-        'welcome': "🚀 AI Market Analyst жүйесіне қош келдіңіз!\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
+        'welcome': "🚀 **AI Market Analyst жүйесіне қош келдіңіз!**\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
         'btn_niche': "🔍 Сұранысқа ие тауашаны табу (Идея жоқ)",
         'btn_validate': "📊 Идеяны тексеру (6 әдіс)",
         'btn_custdev': "📝 CustDev-сұхбат сценарийі",
+        'btn_bot2_link': "🤖 Клиенттерден сауалнама алу (Бот №2)",
         'btn_lang': "🌐 Язык / Тіл / Language",
         'select_region': "🌍 Бизнес-идеяны талдау аймағы мен валютасын таңдаңыз:",
         'custom_region_prompt': "✏️ Мақсатты аймақ пен валютаны жазыңыз.\nМысалы: «Түркия (TRY)» немесе «ӘМІРЛІКТЕР (AED)»:",
@@ -129,10 +133,11 @@ LOCALES = {
         'selected_region_prefix': "📍 Таңдалған өңір:",
     },
     'en': {
-        'welcome': "🚀 Welcome to AI Market Analyst!\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
+        'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
         'btn_niche': "🔍 Find High-Demand Niche (No Idea)",
         'btn_validate': "📊 Validate My Idea (6 Frameworks)",
         'btn_custdev': "📝 CustDev Interview Script",
+        'btn_bot2_link': "🤖 Launch Live Client Survey (Bot #2)",
         'btn_lang': "🌐 Language / Тіл / Язык",
         'select_region': "🌍 Select the region and currency for your analysis:",
         'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED)»:",
@@ -176,7 +181,7 @@ LOCALES = {
 }
 
 # ----------------------------------------------------------------------
-# 3. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (ЯЗЫКИ, БАЛАНС, ПЛАТЕЖИ)
+# 3. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (ЯЗЫКИ, БАЛАНС, ПРОМОКОДЫ)
 # ----------------------------------------------------------------------
 DB_PATH = "analyst_bot.db"
 
@@ -191,12 +196,37 @@ def init_db():
             language TEXT DEFAULT 'ru'
         )
     ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS promo_claims (
+            user_id INTEGER,
+            promo_code TEXT,
+            PRIMARY KEY (user_id, promo_code)
+        )
+    ''')
     try:
         cursor.execute("ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'ru'")
     except sqlite3.OperationalError:
         pass
     conn.commit()
     conn.close()
+
+def claim_promo_gift(user_id: int, promo_code: str = "gift1", count: int = 1) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT 1 FROM promo_claims WHERE user_id = ? AND promo_code = ?", (user_id, promo_code))
+    if cursor.fetchone():
+        conn.close()
+        return False
+
+    cursor.execute("INSERT INTO promo_claims (user_id, promo_code) VALUES (?, ?)", (user_id, promo_code))
+    cursor.execute('''
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language)
+        VALUES (?, 0, ?, 'ru')
+        ON CONFLICT(user_id) DO UPDATE SET paid_tests_left = paid_tests_left + ?
+    ''', (user_id, count, count))
+    conn.commit()
+    conn.close()
+    return True
 
 def get_user_language(user_id: int) -> str:
     conn = sqlite3.connect(DB_PATH)
@@ -261,20 +291,6 @@ def grant_paid_access(user_id: int, count: int = DEFAULT_PAID_TESTS):
         VALUES (?, 1, ?, 'ru')
         ON CONFLICT(user_id) DO UPDATE SET paid_tests_left = paid_tests_left + ?
     ''', (user_id, count, count))
-    conn.commit()
-    conn.close()
-
-def lock_user_access(user_id: int):
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET free_tests_used = 1, paid_tests_left = 0 WHERE user_id = ?", (user_id,))
-    conn.commit()
-    conn.close()
-
-def reset_user_access(user_id: int):
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET free_tests_used = 0, paid_tests_left = 0 WHERE user_id = ?", (user_id,))
     conn.commit()
     conn.close()
 
@@ -429,10 +445,12 @@ SYSTEM_CUSTDEV_PROMPT = """
 # ----------------------------------------------------------------------
 def get_main_keyboard(lang: str = 'ru'):
     loc = LOCALES.get(lang, LOCALES['ru'])
+    bot2_url = "https://" + "t.me/" + BOT2_USERNAME
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_niche'], callback_data="mode_find_niche")],
         [InlineKeyboardButton(text=loc['btn_validate'], callback_data="mode_validate_idea")],
         [InlineKeyboardButton(text=loc['btn_custdev'], callback_data="mode_custdev_script")],
+        [InlineKeyboardButton(text=loc['btn_bot2_link'], url=bot2_url)],
         [InlineKeyboardButton(text=loc['btn_lang'], callback_data="mode_change_lang")]
     ])
 
@@ -525,9 +543,23 @@ async def send_long_message(message: types.Message, text: str, reply_markup=None
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
-    lang = get_user_language(message.from_user.id)
+    user_id = message.from_user.id
+    lang = get_user_language(user_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
-    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
+
+    # Проверка активации 1-Click Deep Link промокода (/start gift1)
+    args = message.text.split()
+    if len(args) > 1 and args[1] == "gift1":
+        activated = claim_promo_gift(user_id, "gift1", 1)
+        if activated:
+            gift_msg = (
+                "🎉 **Подарок за прохождение опроса активирован!**\n\n"
+                "Вам начислен **+1 бесплатный полный анализ**!\n"
+                "Используйте его прямо сейчас для проверки любой бизнес-идеи или поиска ниши."
+            )
+            await message.answer(gift_msg, parse_mode="Markdown")
+
+    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
 
 @dp.callback_query(F.data == "mode_change_lang")
 async def choose_lang_menu(callback: types.CallbackQuery):
@@ -541,7 +573,7 @@ async def set_language_action(callback: types.CallbackQuery):
     await callback.answer("✅ Saved!")
 
     loc = LOCALES.get(lang_code, LOCALES['ru'])
-    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code))
+    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code), parse_mode="Markdown")
 
 @dp.message(Command("grant"))
 async def cmd_grant(message: types.Message):
@@ -711,7 +743,7 @@ async def select_region(callback: types.CallbackQuery, state: FSMContext):
     parts = callback.data.split("_")
     geo_code = parts[1]
     currency = parts[2]
-    region_key = parts[3]  # 'kz', 'ru', 'uz', 'cis'
+    region_key = parts[3]
 
     country_name = loc.get(f'reg_{region_key}_name', region_key)
 
@@ -837,7 +869,12 @@ async def process_custdev(message: types.Message, state: FSMContext):
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
-    await send_long_message(message, report_text, reply_markup=get_main_keyboard(lang))
+
+    bot2_url = "https://" + "t.me/" + BOT2_USERNAME
+    custdev_kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=loc['btn_bot2_link'], url=bot2_url)]
+    ])
+    await send_long_message(message, report_text, reply_markup=custdev_kb)
     await state.clear()
 
 @dp.message()
@@ -856,7 +893,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v13 Complete Region Localization)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v15 Deep Link Promo & Bot 2 Integration)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
