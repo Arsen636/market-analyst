@@ -34,7 +34,7 @@ DEFAULT_PAID_TESTS = 10  # Количество анализов в одном �
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
 # 2. МУЛЬТИЯЗЫЧНЫЙ ЛОКАЛИЗАТОР (RU / KK / EN)
@@ -69,7 +69,7 @@ LOCALES = {
         'btn_i_paid': "✅ Я оплатил (Kaspi)",
         'btn_stars': "⭐ Оплатить 280 Telegram Stars",
         'paid_notified': "✅ Уведомление об оплате отправлено администратору!\nДоступ откроется сразу после проверки чека.",
-        'access_granted_user': "🎉 Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идей, поиска ниш и CustDev-сценариев.",
+        'access_granted_user': "🎉 Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идеи, поиска ниш и CustDev-сценариев.",
         'preset_manager': "Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}",
         'stars_title': "Пакет 10 анализов спроса",
         'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
@@ -85,6 +85,8 @@ LOCALES = {
         'reg_uz_name': "Узбекистан",
         'reg_cis_name': "Весь СНГ",
         'selected_region_prefix': "📍 Выбран регион:",
+        'gift_activated': "🎉 **Подарок за прохождение опроса активирован!**\n\nВам начислен **+1 бесплатный полный анализ**!\nИспользуйте его прямо сейчас для проверки любой бизнес-идеи или поиска ниши.",
+        'gift_already_claimed': "🎁 **Ваш подарок уже начислен на ваш баланс!**\n\nВы ранее уже активировали +1 бесплатный анализ за опрос. Ваш бонус активен и готов к использованию прямо сейчас!\n\nВыберите нужный раздел в меню ниже:"
     },
     'kk': {
         'welcome': "🚀 **AI Market Analyst жүйесіне қош келдіңіз!**\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
@@ -101,7 +103,7 @@ LOCALES = {
         'custdev_prompt': "📝 CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.\nМысалы: «Оқушыларға арналған кәсіби бағдарлау сервисі».",
         'custdev_wait': "📝 ИИ «Анаңнан сұра» әдісі бойынша CustDev сценарийін жасауда...",
         'scanning': "⏳ Іздеу трендтерін (Google, Яндекс), әлеуметтік желілерді сканерлеудеміз ({country})... 10-15 сек алады...",
-        'short_input_warning': "💡 Өтініш, идеяңызды толығырақ сипаттаңыз (кемінде 1 толық сөйлем жазыңыз).",
+        'short_input_warning': "💡 Өтініш, идеяңызды толығырақ жазыңыз (кемінде 1 толық сөйлем жазыңыз).",
         'paywall': (
             "🔒 Тегін талдау лимиті таусылды.\n\n"
             "{count} толық талдау пакетін алу үшін төлем жасау қажет.\n\n"
@@ -120,7 +122,7 @@ LOCALES = {
         'stars_title': "10 талдау пакеті",
         'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
         'stars_label': "10 талдау пакеті",
-        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА.",
+        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛДЕРІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА.",
         'btn_reg_kz': "🇰🇿 Қазақстан (KZT)",
         'btn_reg_ru': "🇷🇺 Ресей (RUB)",
         'btn_reg_uz': "🇺🇿 Өзбекстан (UZS/USD)",
@@ -131,6 +133,8 @@ LOCALES = {
         'reg_uz_name': "Өзбекстан",
         'reg_cis_name': "ТМД елдері",
         'selected_region_prefix': "📍 Таңдалған өңір:",
+        'gift_activated': "🎉 **Сауалнамадан өткеніңіз үшін сыйлық белсендірілді!**\n\nСізге **+1 тегін толық талдау** берілді!\nОны кез келген бизнес-идеяны тексеру немесе тауаша табу үшін дәл қазір қолданыңыз.",
+        'gift_already_claimed': "🎁 **Сыйлығыңыз балансыңызға қосылып қойған!**\n\nСіз бұған дейін сауалнама үшін +1 тегін талдауды белсендірдіңіз. Бонусыңыз дайын!\n\nТөмендегі мәзірден керекті бөлімді таңдаңыз:"
     },
     'en': {
         'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
@@ -177,6 +181,8 @@ LOCALES = {
         'reg_uz_name': "Uzbekistan",
         'reg_cis_name': "All CIS",
         'selected_region_prefix': "📍 Selected region:",
+        'gift_activated': "🎉 **Survey completion gift activated!**\n\nYou received **+1 free full analysis**!\nUse it right now to validate any business idea or find a high-demand niche.",
+        'gift_already_claimed': "🎁 **Your gift is already added to your balance!**\n\nYou have previously claimed +1 free analysis for completing the survey. Your bonus is active and ready to use right now!\n\nSelect an option from the menu below:"
     }
 }
 
@@ -437,9 +443,10 @@ SYSTEM_CUSTDEV_PROMPT = """
 Ты — эксперт по CustDev ("Спроси маму").
 Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
 {LANG_INSTRUCTION}
+КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО задавать пользователю уточняющие или встречные вопросы! Сразу сгенерируй готовый финальный список из 6 вопросов.
 Пиши понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
 
-В САМОМ КОНЦЕ СВОЕГО ОТВЕТА ОБЯЗАТЕЛЬНО ДОБАВЬ СДУЮЩИЙ ТЕКСТ-ПОЯСНЕНИЕ:
+В САМОМ КОНЦЕ СВОЕГО ОТВЕТА ОБЯЗАТЕЛЬНО ДОБАВЬ СЛЕДУЮЩИЙ ТЕКСТ-ПОЯСНЕНИЕ:
 "Примечание: Это готовый сценарий вопросов для ваших потенциальных клиентов. Вам НЕ НУЖНО отвечать на эти вопросы мне в чате. Вы можете использовать их для личных встреч или нажать кнопку ниже, чтобы наш Бот №2 (ИИ-Интервьюер) автоматически провёл этот опрос с вашими клиентами!"
 """
 
@@ -548,20 +555,25 @@ async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     user_id = message.from_user.id
     lang = get_user_language(user_id)
-    loc = LOCALES.get(lang, LOCALES['ru'])
 
-    # Проверка активации 1-Click Deep Link промокода (/start gift1)
+    # Разбор Deep Link аргументов (/start gift1_kk, /start gift1_ru, /start gift1_en)
     args = message.text.split()
-    if len(args) > 1 and args[1] == "gift1":
-        activated = claim_promo_gift(user_id, "gift1", 1)
-        if activated:
-            gift_msg = (
-                "🎉 **Подарок за прохождение опроса активирован!**\n\n"
-                "Вам начислен **+1 бесплатный полный анализ**!\n"
-                "Используйте его прямо сейчас для проверки любой бизнес-идеи или поиска ниши."
-            )
-            await message.answer(gift_msg, parse_mode="Markdown")
+    if len(args) > 1 and args[1].startswith("gift1"):
+        param = args[1]
+        if "_" in param:
+            target_lang = param.split("_")[1]
+            if target_lang in ['ru', 'kk', 'en']:
+                set_user_language(user_id, target_lang)
+                lang = target_lang
 
+        activated = claim_promo_gift(user_id, "gift1", 1)
+        loc = LOCALES.get(lang, LOCALES['ru'])
+        if activated:
+            await message.answer(loc['gift_activated'], parse_mode="Markdown")
+        else:
+            await message.answer(loc['gift_already_claimed'], parse_mode="Markdown")
+
+    loc = LOCALES.get(lang, LOCALES['ru'])
     await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
 
 @dp.callback_query(F.data == "mode_change_lang")
@@ -886,7 +898,7 @@ async def fallback_handler(message: types.Message, state: FSMContext):
     if current_state is None:
         lang = get_user_language(message.from_user.id)
         loc = LOCALES.get(lang, LOCALES['ru'])
-        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
+        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
 
 # ----------------------------------------------------------------------
 # 10. ЗАПУСК
@@ -896,14 +908,10 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v16 Clear UX Note in CustDev Prompt)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v18 Instant Script & Positive Gift UX)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
-
-if __name__ == "__main__":
-    threading.Thread(target=run_health_check_server, daemon=True).start()
-    asyncio.run(main())
 
 if __name__ == "__main__":
     threading.Thread(target=run_health_check_server, daemon=True).start()
