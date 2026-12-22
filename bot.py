@@ -24,7 +24,7 @@ from ddgs import DDGS
 # ----------------------------------------------------------------------
 ADMIN_USERNAME = "Zhomart773"  # Ваш Telegram username без @
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")  # Ваш цифровой Telegram ID админа
-BOT2_USERNAME = os.getenv("BOT2_USERNAME", "custdev_research_ai_bot")  # Юзернейм вашего Бота №2 без @
+BOT2_USERNAME = os.getenv("BOT2_USERNAME", "Custdev_research_bot")  # Юзернейм вашего Бота №2 без @
 
 KASPI_PHONE = os.getenv("KASPI_PHONE", "+7 778 391 72 03")
 PRICE_KZT = "2 500 ₸"
@@ -438,6 +438,9 @@ SYSTEM_CUSTDEV_PROMPT = """
 Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
 {LANG_INSTRUCTION}
 Пиши понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
+
+В САМОМ КОНЦЕ СВОЕГО ОТВЕТА ОБЯЗАТЕЛЬНО ДОБАВЬ СДУЮЩИЙ ТЕКСТ-ПОЯСНЕНИЕ:
+"Примечание: Это готовый сценарий вопросов для ваших потенциальных клиентов. Вам НЕ НУЖНО отвечать на эти вопросы мне в чате. Вы можете использовать их для личных встреч или нажать кнопку ниже, чтобы наш Бот №2 (ИИ-Интервьюер) автоматически провёл этот опрос с вашими клиентами!"
 """
 
 # ----------------------------------------------------------------------
@@ -893,10 +896,14 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v15 Deep Link Promo & Bot 2 Integration)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v16 Clear UX Note in CustDev Prompt)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
+
+if __name__ == "__main__":
+    threading.Thread(target=run_health_check_server, daemon=True).start()
+    asyncio.run(main())
 
 if __name__ == "__main__":
     threading.Thread(target=run_health_check_server, daemon=True).start()
