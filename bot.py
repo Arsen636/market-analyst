@@ -34,7 +34,7 @@ DEFAULT_PAID_TESTS = 10  # Количество анализов в одном �
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
 # 2. МУЛЬТИЯЗЫЧНЫЙ ЛОКАЛИЗАТОР (RU / KK / EN)
@@ -137,12 +137,12 @@ LOCALES = {
         'gift_already_claimed': "🎁 **Сыйлығыңыз балансыңызға қосылып қойған!**\n\nСіз бұған дейін сауалнама үшін +1 тегін талдауды белсендірдіңіз. Бонусыңыз дайын!\n\nТөмендегі мәзірден керекті бөлімді таңдаңыз:"
     },
     'en': {
-        'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an action from the menu below:",
+        'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an option from the menu below:",
         'btn_niche': "🔍 Find High-Demand Niche (No Idea)",
         'btn_validate': "📊 Validate My Idea (6 Frameworks)",
         'btn_custdev': "📝 CustDev Interview Script",
         'btn_bot2_link': "🤖 Launch Live Client Survey (Bot #2)",
-        'btn_lang': "🌐 Language / Тіл / Язык",
+        'btn_lang': "🌐 Language / Тіл / Language",
         'select_region': "🌍 Select the region and currency for your analysis:",
         'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED)»:",
         'describe_idea': "💡 Describe your business idea in 1-2 sentences.\nExample: «Automated IELTS essay checking service».",
@@ -171,9 +171,9 @@ LOCALES = {
         'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
         'stars_label': "10 analyses package",
         'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE RUSSIAN OR ANY OTHER LANGUAGE.",
-        'btn_reg_kz': "🇰🇿 Kazakhstan (KZT)",
-        'btn_reg_ru': "🇷🇺 Russia (RUB)",
-        'btn_reg_uz': "🇺🇿 Uzbekistan (UZS/USD)",
+        'btn_reg_kz': "🇰🇿 Казахстан (KZT)",
+        'btn_reg_ru': "🇷🇺 Россия (RUB)",
+        'btn_reg_uz': "🇺🇿 Узбекистан (UZS/USD)",
         'btn_reg_cis': "🌍 All CIS / Global (USD)",
         'btn_reg_custom': "✏️ Enter custom region",
         'reg_kz_name': "Kazakhstan",
@@ -455,7 +455,7 @@ SYSTEM_CUSTDEV_PROMPT = """
 # ----------------------------------------------------------------------
 def get_main_keyboard(lang: str = 'ru'):
     loc = LOCALES.get(lang, LOCALES['ru'])
-    bot2_url = "https://" + "t.me/" + BOT2_USERNAME
+    bot2_url = "https://" + "t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_niche'], callback_data="mode_find_niche")],
         [InlineKeyboardButton(text=loc['btn_validate'], callback_data="mode_validate_idea")],
@@ -880,12 +880,19 @@ async def process_custdev(message: types.Message, state: FSMContext):
         return
 
     wait_msg = await message.answer(loc['custdev_wait'])
-    prompt = f"Ты — эксперт по CustDev. {loc['lang_instruction']} Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
+    prompt = (
+        f"Ты — эксперт по CustDev. {loc['lang_instruction']}\n"
+        f"КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО задавать пользователю встречные, уточняющие или опросные вопросы! "
+        f"НЕ СПРАШИВАЙ про стадию проекта, аудиторию или гипотезы!\n"
+        f"Сразу сгенерируй готовый финальный сценарий из 6 вопросов, которые основатель бизнеса должен задать своим клиентам.\n"
+        f"Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\n"
+        f"ПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
+    )
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
 
-    bot2_url = "https://" + "t.me/" + BOT2_USERNAME
+    bot2_url = "https://" + "t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
     custdev_kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_bot2_link'], url=bot2_url)]
     ])
@@ -908,7 +915,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v18 Instant Script & Positive Gift UX)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v19 Instant Script & Positive Gift UX)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
