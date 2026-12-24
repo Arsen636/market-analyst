@@ -34,160 +34,160 @@ DEFAULT_PAID_TESTS = 10  # Количество анализов в одном �
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 MODEL_NAME = "qwen/qwen3.8-27b"
-GROQ_URL = "https://" + "api.groq.com/openai/v1/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 # ----------------------------------------------------------------------
 # 2. МУЛЬТИЯЗЫЧНЫЙ ЛОКАЛИЗАТОР (RU / KK / EN)
 # ----------------------------------------------------------------------
 LOCALES = {
     'ru': {
-        'welcome': "🚀 **Приветствуем в AI Market Analyst!**\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
-        'btn_niche': "🔍 Найти востребованную нишу (Нет идеи)",
-        'btn_validate': "📊 Проверить мою идею (6 методов)",
-        'btn_custdev': "📝 Сценарий CustDev-интервью",
-        'btn_bot2_link': "🤖 Провести живой опрос клиентов (Бот №2)",
-        'btn_lang': "🌐 Язык / Тіл / Language",
-        'select_region': "🌍 Выберите регион и валюту анализа вашей бизнес-идеи:",
-        'custom_region_prompt': "✏️ Напишите целевой регион и валюту.\nНапример: «Турция (TRY)» или «ОАЭ (AED)»:",
-        'describe_idea': "💡 Опишите вашу бизнес-идею в 1-2 предложениях.\nНапример: «Сервис автоматической проверки эссе к IELTS».",
-        'niche_prompt': "🎯 Напишите ваши интересы, навыки, стартовый бюджет и страну.\nНапример: «Интересна сфера IT и языков, бюджет 500$, регион Казахстан».",
-        'niche_wait': "🔍 ИИ сканирует рынок (Google, Яндекс, соцсети) и подбирает TOP-3 востребованные ниши...",
-        'custdev_prompt': "📝 Укажите тему или суть вашего продукта для генерации вопросов CustDev.\nНапример: «Сервис профориентации для школьников и родителей».",
-        'custdev_wait': "📝 ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...",
-        'scanning': "⏳ Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country})... Занимает 10-15 сек...",
-        'short_input_warning': "💡 Пожалуйста, опишите вашу идею подробнее (как минимум 1 полноценное предложение).",
+        'welcome': "Приветствуем в AI Market Analyst.\n\nВаш персональный ИИ-маркетолог и продуктовый аналитик.\nВыберите нужное действие из меню ниже:",
+        'btn_niche': "Найти востребованную нишу (Нет идеи)",
+        'btn_validate': "Проверить мою идею (6 методов)",
+        'btn_custdev': "Сценарий CustDev-интервью",
+        'btn_bot2_link': "Провести живой опрос клиентов (Бот №2)",
+        'btn_lang': "Язык / Тіл / Language",
+        'select_region': "Выберите регион и валюту анализа вашей бизнес-идеи:",
+        'custom_region_prompt': "Напишите целевой регион и валюту.\nНапример: «Турция (TRY)» или «ОАЭ (AED)»:",
+        'describe_idea': "Опишите вашу бизнес-идею в 1-2 предложениях.\nНапример: «Сервис автоматической проверки эссе к IELTS».",
+        'niche_prompt': "Напишите ваши интересы, навыки, стартовый бюджет и страну.\nНапример: «Интересна сфера IT и языков, бюджет 500$, регион Казахстан».",
+        'niche_wait': "ИИ сканирует рынок (Google, Яндекс, соцсети) и подбирает ТОП-3 востребованные ниши...",
+        'custdev_prompt': "Укажите тему или суть вашего продукта для генерации вопросов CustDev.\nНапример: «Сервис профориентации для школьников и родителей».",
+        'custdev_wait': "ИИ анализирует опыт и формирует CustDev-сценарий по методу «Спроси маму»...",
+        'scanning': "Сканируем поисковые тренды (Google, Яндекс), соцсети и открытые источники ({country})... Занимает 10-15 сек...",
+        'short_input_warning': "Пожалуйста, опишите вашу идею подробнее (как минимум 1 полноценное предложение).",
         'paywall': (
-            "🔒 Бесплатный лимит анализов исчерпан.\n\n"
+            "Бесплатный лимит анализов исчерпан.\n\n"
             "Для получения пакета из {count} полных анализов необходимо оплатить доступ.\n\n"
-            "💳 Для Казахстана (Kaspi): {price_kzt}\n"
-            "📱 Kaspi Перевод: {kaspi}\n"
-            "⭐ Telegram Stars (Все страны): {stars} Stars (≈2 500 ₸)\n"
-            "🆔 Ваш Telegram ID: {user_id}\n\n"
-            "После оплаты Kaspi нажмите «✅ Я оплатил (Kaspi)», чтобы администратор получил уведомление!"
+            "Для Казахстана (Kaspi): {price_kzt}\n"
+            "Kaspi Перевод: {kaspi}\n"
+            "Telegram Stars (Все страны): {stars} Stars (≈2 500 ₸)\n"
+            "Ваш Telegram ID: {user_id}\n\n"
+            "После оплаты Kaspi нажмите «Я оплатил (Kaspi)», чтобы администратор получил уведомление!"
         ),
-        'btn_manager': "💬 Написать менеджеру",
-        'btn_i_paid': "✅ Я оплатил (Kaspi)",
-        'btn_stars': "⭐ Оплатить 280 Telegram Stars",
-        'paid_notified': "✅ Уведомление об оплате отправлено администратору!\nДоступ откроется сразу после проверки чека.",
-        'access_granted_user': "🎉 Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идеи, поиска ниш и CustDev-сценариев.",
+        'btn_manager': "Написать менеджеру",
+        'btn_i_paid': "Я оплатил (Kaspi)",
+        'btn_stars': "Оплатить 280 Telegram Stars",
+        'paid_notified': "Уведомление об оплате отправлено администратору.\nДоступ откроется сразу после проверки чека.",
+        'access_granted_user': "Вам выдан доступ к пакету из {count} анализов в AI Market Analyst!\nИспользуйте их для проверки бизнес-идеи, поиска ниш и CustDev-сценариев.",
         'preset_manager': "Здравствуйте! Я оплатил доступ к боту. Мой Telegram ID: {user_id}",
         'stars_title': "Пакет 10 анализов спроса",
         'stars_desc': "Полный доступ к ИИ-Аналитику спроса на 10 проверок бизнес-идей и ниш.",
         'stars_label': "Пакет 10 анализов",
-        'lang_instruction': "ОТВЕЧАЙ СТРОГО НА РУССКОМ ЯЗЫКЕ. Не используй другие языки.",
-        'btn_reg_kz': "🇰🇿 Казахстан (KZT)",
-        'btn_reg_ru': "🇷🇺 Россия (RUB)",
-        'btn_reg_uz': "🇺🇿 Узбекистан (UZS/USD)",
-        'btn_reg_cis': "🌍 Весь СНГ (USD)",
-        'btn_reg_custom': "✏️ Указать другой регион",
+        'lang_instruction': "ОТВЕЧАЙ СТРОГО НА РУССКОМ ЯЗЫКЕ. Пиши строгим и понятным языком. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать элементы форматирования Markdown и спецсимволы (двойные звездочки **, решетки # ###, разделители ---, вертикальные черты |), запрещено использовать эмодзи и английские термины в скобках.",
+        'btn_reg_kz': "Казахстан (KZT)",
+        'btn_reg_ru': "Россия (RUB)",
+        'btn_reg_uz': "Узбекистан (UZS/USD)",
+        'btn_reg_cis': "Весь СНГ (USD)",
+        'btn_reg_custom': "Указать другой регион",
         'reg_kz_name': "Казахстан",
         'reg_ru_name': "Россия",
         'reg_uz_name': "Узбекистан",
         'reg_cis_name': "Весь СНГ",
-        'selected_region_prefix': "📍 Выбран регион:",
-        'gift_activated': "🎉 **Подарок за прохождение опроса активирован!**\n\nВам начислен **+1 бесплатный полный анализ**!\nИспользуйте его прямо сейчас для проверки любой бизнес-идеи или поиска ниши.",
-        'gift_already_claimed': "🎁 **Ваш подарок уже начислен на ваш баланс!**\n\nВы ранее уже активировали +1 бесплатный анализ за опрос. Ваш бонус активен и готов к использованию прямо сейчас!\n\nВыберите нужный раздел в меню ниже:"
+        'selected_region_prefix': "Выбран регион:",
+        'gift_activated': "Подарок за прохождение опроса активирован!\n\nВам начислен +1 бесплатный полный анализ!\nИспользуйте его прямо сейчас для проверки любой бизнес-идеи или поиска ниши.",
+        'gift_already_claimed': "Ваш подарок уже начислен на ваш баланс!\n\nВы ранее уже активировали +1 бесплатный анализ за опрос. Ваш бонус активен и готов к использованию!\n\nВыберите нужный раздел в меню ниже:"
     },
     'kk': {
-        'welcome': "🚀 **AI Market Analyst жүйесіне қош келдіңіз!**\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
-        'btn_niche': "🔍 Сұранысқа ие тауашаны табу (Идея жоқ)",
-        'btn_validate': "📊 Идеяны тексеру (6 әдіс)",
-        'btn_custdev': "📝 CustDev-сұхбат сценарийі",
-        'btn_bot2_link': "🤖 Клиенттерден сауалнама алу (Бот №2)",
-        'btn_lang': "🌐 Язык / Тіл / Language",
-        'select_region': "🌍 Бизнес-идеяны талдау аймағы мен валютасын таңдаңыз:",
-        'custom_region_prompt': "✏️ Мақсатты аймақ пен валютаны жазыңыз.\nМысалы: «Түркия (TRY)» немесе «ӘМІРЛІКТЕР (AED)»:",
-        'describe_idea': "💡 Бизнес-идеяңызды 1-2 сөйлеммен сипаттаңыз.\nМысалы: «IELTS эсселерін автоматты тексеру сервисі».",
-        'niche_prompt': "🎯 Қызығушылықтарыңызды, дағдыларыңызды, бастапқы бюджетіңіз бен еліңізді жазыңыз.\nМысалы: «IT және тілдер саласы, бюджет 500$, Қазақстан».",
-        'niche_wait': "🔍 ИИ нарықты (Google, Яндекс, әлеуметтік желілер) сканерлеуде және ТОП-3 тауашаны таңдауда...",
-        'custdev_prompt': "📝 CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.\nМысалы: «Оқушыларға арналған кәсіби бағдарлау сервисі».",
-        'custdev_wait': "📝 ИИ «Анаңнан сұра» әдісі бойынша CustDev сценарийін жасауда...",
-        'scanning': "⏳ Іздеу трендтерін (Google, Яндекс), әлеуметтік желілерді сканерлеудеміз ({country})... 10-15 сек алады...",
-        'short_input_warning': "💡 Өтініш, идеяңызды толығырақ жазыңыз (кемінде 1 толық сөйлем жазыңыз).",
+        'welcome': "AI Market Analyst жүйесіне қош келдіңіз!\n\nСіздің жеке ИИ-маркетологыңыз бен өнім сарапшыңыз.\nТөмендегі мәзірден керекті әрекетті таңдаңыз:",
+        'btn_niche': "Сұранысқа ие тауашаны табу (Идея жоқ)",
+        'btn_validate': "Идеяны тексеру (6 әдіс)",
+        'btn_custdev': "CustDev-сұхбат сценарийі",
+        'btn_bot2_link': "Клиенттерден сауалнама алу (Бот №2)",
+        'btn_lang': "Язык / Тіл / Language",
+        'select_region': "Бизнес-идеяны талдау аймағы мен валютасын таңдаңыз:",
+        'custom_region_prompt': "Мақсатты аймақ пен валютаны жазыңыз.\nМысалы: «Түркия (TRY)» немесе «ӘМІРЛІКТЕР (AED)»:",
+        'describe_idea': "Бизнес-идеяңызды 1-2 сөйлеммен сипаттаңыз.\nМысалы: «IELTS эсселерін автоматты тексеру сервисі».",
+        'niche_prompt': "Қызығушылықтарыңызды, дағдыларыңызды, бастапқы бюджетіңіз бен еліңізді жазыңыз.\nМысалы: «IT және тілдер саласы, бюджет 500$, Қазақстан».",
+        'niche_wait': "ИИ нарықты сканерлеуде және ТОП-3 тауашаны таңдауда...",
+        'custdev_prompt': "CustDev сұрақтарын жасау үшін өніміңіздің тақырыбын жазыңыз.\nМысалы: «Оқушыларға арналған кәсіби бағдарлау сервисі».",
+        'custdev_wait': "ИИ CustDev сценарийін жасауда...",
+        'scanning': "Іздеу трендтерін сканерлеудеміз ({country})... 10-15 сек алады...",
+        'short_input_warning': "Өтініш, идеяңызды толығырақ жазыңыз (кемінде 1 толық сөйлем жазыңыз).",
         'paywall': (
-            "🔒 Тегін талдау лимиті таусылды.\n\n"
+            "Тегін талдау лимиті таусылды.\n\n"
             "{count} толық талдау пакетін алу үшін төлем жасау қажет.\n\n"
-            "💳 Қазақстан үшін (Kaspi): {price_kzt}\n"
-            "📱 Kaspi Аударым: {kaspi}\n"
-            "⭐ Telegram Stars төлемі (Барлық елдер): {stars} Stars (≈2 500 ₸)\n"
-            "🆔 Сіздің Telegram ID: {user_id}\n\n"
-            "Kaspi арқылы төлем жасаған соң «✅ Төледім (Kaspi)» батырмасын басыңыз!"
+            "Қазақстан үшін (Kaspi): {price_kzt}\n"
+            "Kaspi Аударым: {kaspi}\n"
+            "Telegram Stars төлемі: {stars} Stars (≈2 500 ₸)\n"
+            "Сіздің Telegram ID: {user_id}\n\n"
+            "Kaspi арқылы төлем жасаған соң «Төледім (Kaspi)» батырмасын басыңыз!"
         ),
-        'btn_manager': "💬 Менеджерге жазу",
-        'btn_i_paid': "✅ Төледім (Kaspi)",
-        'btn_stars': "⭐ 280 Telegram Stars арқылы төлеу",
-        'paid_notified': "✅ Төлем туралы хабарлама администраторға жіберілді!\nЧек тексерілгеннен кейін қолжетімділік ашылады.",
-        'access_granted_user': "🎉 Сізге AI Market Analyst жүйесінде {count} талдау пакеті берілді!",
+        'btn_manager': "Менеджерге жазу",
+        'btn_i_paid': "Төледім (Kaspi)",
+        'btn_stars': "280 Telegram Stars арқылы төлеу",
+        'paid_notified': "Төлем туралы хабарлама администраторға жіберілді!\nЧек тексерілгеннен кейін қолжетімділік ашылады.",
+        'access_granted_user': "Сізге AI Market Analyst жүйесінде {count} талдау пакеті берілді!",
         'preset_manager': "Сәлеметсіз бе! Мен ботқа кіру ақысын төледім. Менің Telegram ID: {user_id}",
         'stars_title': "10 талдау пакеті",
         'stars_desc': "Бизнес-идеялар мен тауашаларды 10 тексеруге толық қолжетімділік.",
         'stars_label': "10 талдау пакеті",
-        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛДЕРІНДЕ ЖАЗ. БАРЛЫҚ БӨЛІМДЕР МЕН МӘТІН ТЕК ҚАЗАҚ ТІЛІНДЕ БОЛУЫ ТІС. ОРЫС ТІЛІН ПАЙДАЛАНМА.",
-        'btn_reg_kz': "🇰🇿 Қазақстан (KZT)",
-        'btn_reg_ru': "🇷🇺 Ресей (RUB)",
-        'btn_reg_uz': "🇺🇿 Өзбекстан (UZS/USD)",
-        'btn_reg_cis': "🌍 ТМД елдері (USD)",
-        'btn_reg_custom': "✏️ Басқа аймақты көрсету",
+        'lang_instruction': "ЖАУАПТЫ ТЕК ҚАЗАҚ ТІЛІНДЕ ЖАЗ. МӘТІНДЕ **, #, ###, ---, |, ЭМОДЗИЛЕР ЖӘНЕ ЖАҚШАДАҒЫ АҒЫЛШЫН СӨЗДЕРІН ПАЙДАЛАНБА.",
+        'btn_reg_kz': "Қазақстан (KZT)",
+        'btn_reg_ru': "Ресей (RUB)",
+        'btn_reg_uz': "Өзбекстан (UZS/USD)",
+        'btn_reg_cis': "ТМД елдері (USD)",
+        'btn_reg_custom': "Басқа аймақты көрсету",
         'reg_kz_name': "Қазақстан",
         'reg_ru_name': "Ресей",
         'reg_uz_name': "Өзбекстан",
         'reg_cis_name': "ТМД елдері",
-        'selected_region_prefix': "📍 Таңдалған өңір:",
-        'gift_activated': "🎉 **Сауалнамадан өткеніңіз үшін сыйлық белсендірілді!**\n\nСізге **+1 тегін толық талдау** берілді!\nОны кез келген бизнес-идеяны тексеру немесе тауаша табу үшін дәл қазір қолданыңыз.",
-        'gift_already_claimed': "🎁 **Сыйлығыңыз балансыңызға қосылып қойған!**\n\nСіз бұған дейін сауалнама үшін +1 тегін талдауды белсендірдіңіз. Бонусыңыз дайын!\n\nТөмендегі мәзірден керекті бөлімді таңдаңыз:"
+        'selected_region_prefix': "Таңдалған өңір:",
+        'gift_activated': "Сауалнамадан өткеніңіз үшін сыйлық белсендірілді!\n\nСізге +1 тегін толық талдау берілді!\nОны кез келген бизнес-идеяны тексеру үшін қолданыңыз.",
+        'gift_already_claimed': "Сыйлығыңыз балансыңызға қосылып қойған!\n\nСіз бұған дейін сауалнама үшін +1 тегін талдауды белсендірдіңіз. Бонусыңыз дайын!"
     },
     'en': {
-        'welcome': "🚀 **Welcome to AI Market Analyst!**\n\nYour personal AI Marketer & Product Analyst.\nSelect an option from the menu below:",
-        'btn_niche': "🔍 Find High-Demand Niche (No Idea)",
-        'btn_validate': "📊 Validate My Idea (6 Frameworks)",
-        'btn_custdev': "📝 CustDev Interview Script",
-        'btn_bot2_link': "🤖 Launch Live Client Survey (Bot #2)",
-        'btn_lang': "🌐 Language / Тіл / Language",
-        'select_region': "🌍 Select the region and currency for your analysis:",
-        'custom_region_prompt': "✏️ Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED)»:",
-        'describe_idea': "💡 Describe your business idea in 1-2 sentences.\nExample: «Automated IELTS essay checking service».",
-        'niche_prompt': "🎯 Enter your interests, skills, starting budget, and country.\nExample: «IT & language domain, budget $500, Kazakhstan».",
-        'niche_wait': "🔍 AI is scanning market trends (Google, Yandex, Social media) for TOP-3 niches...",
-        'custdev_prompt': "📝 Enter your product topic to generate CustDev questions.\nExample: «Career guidance service for students».",
-        'custdev_wait': "📝 AI is composing CustDev script using 'The Mom Test' methodology...",
-        'scanning': "⏳ Scanning search trends (Google, Yandex), social media and web sources ({country})... Takes 10-15 sec...",
-        'short_input_warning': "💡 Please describe your idea in more detail (at least 1 full sentence).",
+        'welcome': "Welcome to AI Market Analyst!\n\nYour personal AI Marketer & Product Analyst.\nSelect an option from the menu below:",
+        'btn_niche': "Find High-Demand Niche (No Idea)",
+        'btn_validate': "Validate My Idea (6 Frameworks)",
+        'btn_custdev': "CustDev Interview Script",
+        'btn_bot2_link': "Launch Live Client Survey (Bot #2)",
+        'btn_lang': "Language / Тіл / Language",
+        'select_region': "Select the region and currency for your analysis:",
+        'custom_region_prompt': "Enter target region and currency.\nExample: «Turkey (TRY)» or «UAE (AED)»:",
+        'describe_idea': "Describe your business idea in 1-2 sentences.\nExample: «Automated IELTS essay checking service».",
+        'niche_prompt': "Enter your interests, skills, starting budget, and country.\nExample: «IT & language domain, budget $500, Kazakhstan».",
+        'niche_wait': "AI is scanning market trends (Google, Yandex, Social media) for TOP-3 niches...",
+        'custdev_prompt': "Enter your product topic to generate CustDev questions.\nExample: «Career guidance service for students».",
+        'custdev_wait': "AI is composing CustDev script...",
+        'scanning': "Scanning search trends (Google, Yandex), social media and web sources ({country})... Takes 10-15 sec...",
+        'short_input_warning': "Please describe your idea in more detail (at least 1 full sentence).",
         'paywall': (
-            "🔒 Free limit exhausted.\n\n"
+            "Free limit exhausted.\n\n"
             "To get a package of {count} full analyses, please unlock access.\n\n"
-            "💳 Kazakhstan (Kaspi): {price_kzt}\n"
-            "📱 Kaspi Transfer: {kaspi}\n"
-            "⭐ Telegram Stars (Global): {stars} Stars (≈2,500 KZT)\n"
-            "🆔 Your Telegram ID: {user_id}\n\n"
-            "After Kaspi payment, click «✅ I Paid (Kaspi)» to notify the admin!"
+            "Kazakhstan (Kaspi): {price_kzt}\n"
+            "Kaspi Transfer: {kaspi}\n"
+            "Telegram Stars (Global): {stars} Stars (≈2,500 KZT)\n"
+            "Your Telegram ID: {user_id}\n\n"
+            "After Kaspi payment, click «I Paid (Kaspi)» to notify the admin!"
         ),
-        'btn_manager': "💬 Contact Manager",
-        'btn_i_paid': "✅ I Paid (Kaspi)",
-        'btn_stars': "⭐ Pay 280 Telegram Stars",
-        'paid_notified': "✅ Payment notification sent to admin!\nAccess will be granted upon verification.",
-        'access_granted_user': "🎉 You have been granted access to {count} analyses in AI Market Analyst!",
+        'btn_manager': "Contact Manager",
+        'btn_i_paid': "I Paid (Kaspi)",
+        'btn_stars': "Pay 280 Telegram Stars",
+        'paid_notified': "Payment notification sent to admin!\nAccess will be granted upon verification.",
+        'access_granted_user': "You have been granted access to {count} analyses in AI Market Analyst!",
         'preset_manager': "Hello! I paid for bot access. My Telegram ID: {user_id}",
         'stars_title': "Package of 10 analyses",
         'stars_desc': "Full access to AI Market Analyst for 10 business idea & niche checks.",
         'stars_label': "10 analyses package",
-        'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE RUSSIAN OR ANY OTHER LANGUAGE.",
-        'btn_reg_kz': "🇰🇿 Казахстан (KZT)",
-        'btn_reg_ru': "🇷🇺 Россия (RUB)",
-        'btn_reg_uz': "🇺🇿 Узбекистан (UZS/USD)",
-        'btn_reg_cis': "🌍 All CIS / Global (USD)",
-        'btn_reg_custom': "✏️ Enter custom region",
+        'lang_instruction': "STRICTLY OUTPUT EVERYTHING IN ENGLISH LANGUAGE. DO NOT USE MARKDOWN SYMBOLS **, #, ###, ---, |, EMOJIS OR BRACKETED TERMS.",
+        'btn_reg_kz': "Kazakhstan (KZT)",
+        'btn_reg_ru': "Russia (RUB)",
+        'btn_reg_uz': "Uzbekistan (UZS/USD)",
+        'btn_reg_cis': "All CIS / Global (USD)",
+        'btn_reg_custom': "Enter custom region",
         'reg_kz_name': "Kazakhstan",
         'reg_ru_name': "Russia",
         'reg_uz_name': "Uzbekistan",
         'reg_cis_name': "All CIS",
-        'selected_region_prefix': "📍 Selected region:",
-        'gift_activated': "🎉 **Survey completion gift activated!**\n\nYou received **+1 free full analysis**!\nUse it right now to validate any business idea or find a high-demand niche.",
-        'gift_already_claimed': "🎁 **Your gift is already added to your balance!**\n\nYou have previously claimed +1 free analysis for completing the survey. Your bonus is active and ready to use right now!\n\nSelect an option from the menu below:"
+        'selected_region_prefix': "Selected region:",
+        'gift_activated': "Survey completion gift activated!\n\nYou received +1 free full analysis!\nUse it right now to validate any business idea or find a high-demand niche.",
+        'gift_already_claimed': "Your gift is already added to your balance!\n\nYou have previously claimed +1 free analysis for completing the survey."
     }
 }
 
 # ----------------------------------------------------------------------
-# 3. РАБОТА С БАЗОЙ ДАННЫХ SQLITE (ЯЗЫКИ, БАЛАНС, ПРОМОКОДЫ)
+# 3. БАЗА ДАННЫХ SQLITE (ЯЗЫКИ, БАЛАНС, ИСТОЧНИКИ ТРАФИКА)
 # ----------------------------------------------------------------------
 DB_PATH = "analyst_bot.db"
 
@@ -199,7 +199,9 @@ def init_db():
             user_id INTEGER PRIMARY KEY,
             free_tests_used INTEGER DEFAULT 0,
             paid_tests_left INTEGER DEFAULT 0,
-            language TEXT DEFAULT 'ru'
+            language TEXT DEFAULT 'ru',
+            source TEXT DEFAULT 'organic',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     cursor.execute('''
@@ -210,9 +212,22 @@ def init_db():
         )
     ''')
     try:
-        cursor.execute("ALTER TABLE users ADD COLUMN language TEXT DEFAULT 'ru'")
+        cursor.execute("ALTER TABLE users ADD COLUMN source TEXT DEFAULT 'organic'")
     except sqlite3.OperationalError:
         pass
+    conn.commit()
+    conn.close()
+
+def record_user_start(user_id: int, source: str, lang: str = 'ru'):
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language, source)
+        VALUES (?, 0, 0, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            language = COALESCE(users.language, excluded.language),
+            source = CASE WHEN users.source IS NULL OR users.source = 'organic' THEN excluded.source ELSE users.source END
+    ''', (user_id, lang, source))
     conn.commit()
     conn.close()
 
@@ -226,8 +241,8 @@ def claim_promo_gift(user_id: int, promo_code: str = "gift1", count: int = 1) ->
 
     cursor.execute("INSERT INTO promo_claims (user_id, promo_code) VALUES (?, ?)", (user_id, promo_code))
     cursor.execute('''
-        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language)
-        VALUES (?, 0, ?, 'ru')
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language, source)
+        VALUES (?, 0, ?, 'ru', 'gift_bot2')
         ON CONFLICT(user_id) DO UPDATE SET paid_tests_left = paid_tests_left + ?
     ''', (user_id, count, count))
     conn.commit()
@@ -246,8 +261,8 @@ def set_user_language(user_id: int, lang: str):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('''
-        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language)
-        VALUES (?, 0, 0, ?)
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language, source)
+        VALUES (?, 0, 0, ?, 'organic')
         ON CONFLICT(user_id) DO UPDATE SET language = ?
     ''', (user_id, lang, lang))
     conn.commit()
@@ -260,7 +275,7 @@ def check_user_access(user_id: int) -> tuple[bool, int]:
     row = cursor.fetchone()
 
     if not row:
-        cursor.execute("INSERT INTO users (user_id, free_tests_used, paid_tests_left, language) VALUES (?, 0, 0, 'ru')", (user_id,))
+        cursor.execute("INSERT INTO users (user_id, free_tests_used, paid_tests_left, language, source) VALUES (?, 0, 0, 'ru', 'organic')", (user_id,))
         conn.commit()
         conn.close()
         return True, 0
@@ -293,12 +308,29 @@ def grant_paid_access(user_id: int, count: int = DEFAULT_PAID_TESTS):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('''
-        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language)
-        VALUES (?, 1, ?, 'ru')
+        INSERT INTO users (user_id, free_tests_used, paid_tests_left, language, source)
+        VALUES (?, 1, ?, 'ru', 'admin_grant')
         ON CONFLICT(user_id) DO UPDATE SET paid_tests_left = paid_tests_left + ?
     ''', (user_id, count, count))
     conn.commit()
     conn.close()
+
+def get_analytics_summary() -> str:
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT source, COUNT(*) FROM users GROUP BY source ORDER BY COUNT(*) DESC")
+    rows = cursor.fetchall()
+    cursor.execute("SELECT COUNT(*) FROM users")
+    total_row = cursor.fetchone()
+    total_users = total_row[0] if total_row else 0
+    conn.close()
+
+    lines = [f"📊 СТАТИСТИКА ИСТОЧНИКОВ ТРАФИКА (Всего пользователей: {total_users}):\n"]
+    for src, count in rows:
+        src_name = src if src else "Органика / Прямой заход"
+        pct = (count / total_users * 100) if total_users > 0 else 0
+        lines.append(f"• {src_name}: {count} чел. ({pct:.1f}%)")
+    return "\n".join(lines)
 
 # ----------------------------------------------------------------------
 # 4. HEALTH-CHECK СЕРВЕР ДЛЯ RENDER И UPTIMEROBOT
@@ -387,17 +419,17 @@ SYSTEM_VALIDATE_PROMPT = """
 1. {LANG_INSTRUCTION}
 2. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать элементы форматирования Markdown и спецсимволы:
    - НЕ используй двойные звездочки ** (запрещено выделять текст жирным)
-   - НЕ используй решетки ### (запрещено создавать заголовки через ###)
+   - НЕ используй решетки # ### (запрещено создавать заголовки через #)
    - НЕ используй разделители --- или ----------
    - НЕ используй вертикальные черты |
-3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать эмодзи (📊, 🔍, 📱, 💬, 🧪, 🎯 и любые другие).
-4. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать английские аббревиатуры и термины в скобках (НЕ пиши "(COGS)", "(MRR)", "(CAC)", "(JTBD)", "(Unit Economics)", "(Price)", "(Social Listening)"). Пиши их только понятными выражениями на языке вывода:
-   - "Себестоимость 1 продажи:" (в скобках раскрой конкретные статьи расходов)
-   - "Рекомендуемая цена продажи и регулярный месячный доход:"
-   - "Предельная стоимость привлечения 1 клиента:"
-   - "Матрица задач клиента (на какую работу клиент нанимает продукт):"
-   - "План теста спроса без продукта (MVP за 24 часа):"
-5. Запрещено использовать неясные сокращения (вроде "к/к" — пиши полностью: "конкуренты").
+3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать любые эмодзи.
+4. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО использовать английские аббревиатуры и термины в скобках. Пиши их только понятными выражениями на языке вывода:
+   - Себестоимость 1 продажи (в скобках раскрой конкретные статьи расходов)
+   - Рекомендуемая цена продажи и регулярный месячный доход
+   - Предельная стоимость привлечения 1 клиента
+   - Матрица задач клиента (на какую работу клиент нанимает продукт)
+   - План теста спроса без продукта (MVP за 24 часа)
+5. Запрещено использовать неясные сокращения (пиши полностью: конкуренты).
 
 СТРУКТУРА ОТЧЕТА:
 
@@ -432,30 +464,12 @@ SYSTEM_VALIDATE_PROMPT = """
 ИТОГОВЫЙ ВЕРДИКТ: Зеленый свет / Желтый свет / Красный свет (и 1 короткое пояснение).
 """
 
-SYSTEM_NICHE_PROMPT = """
-Ты — профессиональный тренд-аналитик. Пользователь ищет перспективную нишу.
-На основе введенных данных предложи TOP-3 наиболее востребованные и высокомаржинальные ниши с расчетом доходности в локальной валюте региона.
-{LANG_INSTRUCTION}
-Пиши лаконично, понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
-"""
-
-SYSTEM_CUSTDEV_PROMPT = """
-Ты — эксперт по CustDev ("Спроси маму").
-Сформируй сценарий из 6 не-наводящих вопросов для исследования болей клиентов по указанной теме.
-{LANG_INSTRUCTION}
-КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО задавать пользователю уточняющие или встречные вопросы! Сразу сгенерируй готовый финальный список из 6 вопросов.
-Пиши понятным языком, без звездочек **, без решеток ###, без разделителей ---, без эмодзи, без таблиц | и без англицизмов в скобках.
-
-В САМОМ КОНЦЕ СВОЕГО ОТВЕТА ОБЯЗАТЕЛЬНО ДОБАВЬ СЛЕДУЮЩИЙ ТЕКСТ-ПОЯСНЕНИЕ:
-"Примечание: Это готовый сценарий вопросов для ваших потенциальных клиентов. Вам НЕ НУЖНО отвечать на эти вопросы мне в чате. Вы можете использовать их для личных встреч или нажать кнопку ниже, чтобы наш Бот №2 (ИИ-Интервьюер) автоматически провёл этот опрос с вашими клиентами!"
-"""
-
 # ----------------------------------------------------------------------
 # 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И КЛАВИАТУРЫ
 # ----------------------------------------------------------------------
 def get_main_keyboard(lang: str = 'ru'):
     loc = LOCALES.get(lang, LOCALES['ru'])
-    bot2_url = "https://" + "t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
+    bot2_url = "https://t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_niche'], callback_data="mode_find_niche")],
         [InlineKeyboardButton(text=loc['btn_validate'], callback_data="mode_validate_idea")],
@@ -486,7 +500,7 @@ async def show_paywall(message: types.Message, user_id: int, lang: str = 'ru'):
     admin_clean = ADMIN_USERNAME.replace('@', '').strip()
     preset = loc['preset_manager'].format(user_id=user_id)
     encoded_text = quote(preset)
-    tg_url = "https://" + "t.me/" + admin_clean + "?text=" + encoded_text
+    tg_url = "https://t.me/" + admin_clean + "?text=" + encoded_text
 
     pay_text = loc['paywall'].format(
         count=DEFAULT_PAID_TESTS,
@@ -518,9 +532,12 @@ def call_groq_api(prompt: str) -> str:
             res = requests.post(GROQ_URL, json=payload, headers=headers, timeout=40)
             if res.status_code == 200:
                 data = res.json()
-                return data["choices"][0]["message"]["content"]
+                raw_text = data["choices"][0]["message"]["content"]
+                # Полная очистка от Markdown и эмодзи
+                clean_text = re.sub(r'[*_`#~|]', '', raw_text)
+                return clean_text
             elif res.status_code == 429:
-                logging.warning(f"⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд...")
+                logging.warning("⚠️ Превышен лимит запросов Groq (429). Ждем 5 секунд...")
                 time.sleep(5)
             else:
                 return f"⚠️ Ошибка сервера ИИ ({res.status_code})"
@@ -548,7 +565,7 @@ async def send_long_message(message: types.Message, text: str, reply_markup=None
         await message.answer(chunk, reply_markup=markup)
 
 # ----------------------------------------------------------------------
-# 7. ОБРАБОТЧИКИ КОМАНД И ЯЗЫКА
+# 7. ОБРАБОТЧИКИ КОМАНД, DEEP LINK МЕТОК И СТАТИСТИКИ
 # ----------------------------------------------------------------------
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message, state: FSMContext):
@@ -556,25 +573,35 @@ async def cmd_start(message: types.Message, state: FSMContext):
     user_id = message.from_user.id
     lang = get_user_language(user_id)
 
-    # Разбор Deep Link аргументов (/start gift1_kk, /start gift1_ru, /start gift1_en)
+    # Разбор Deep Link аргументов (/start gift1_kk, /start yt_analyst_ru, /start reels_ig и др.)
     args = message.text.split()
-    if len(args) > 1 and args[1].startswith("gift1"):
+    source_tag = "organic"
+    if len(args) > 1:
         param = args[1]
-        if "_" in param:
-            target_lang = param.split("_")[1]
-            if target_lang in ['ru', 'kk', 'en']:
-                set_user_language(user_id, target_lang)
-                lang = target_lang
+        source_tag = param
+        if param.startswith("gift1"):
+            if "_" in param:
+                target_lang = param.split("_")[1]
+                if target_lang in ['ru', 'kk', 'en']:
+                    set_user_language(user_id, target_lang)
+                    lang = target_lang
 
-        activated = claim_promo_gift(user_id, "gift1", 1)
-        loc = LOCALES.get(lang, LOCALES['ru'])
-        if activated:
-            await message.answer(loc['gift_activated'], parse_mode="Markdown")
-        else:
-            await message.answer(loc['gift_already_claimed'], parse_mode="Markdown")
+            activated = claim_promo_gift(user_id, "gift1", 1)
+            loc = LOCALES.get(lang, LOCALES['ru'])
+            if activated:
+                await message.answer(loc['gift_activated'])
+            else:
+                await message.answer(loc['gift_already_claimed'])
+
+    record_user_start(user_id, source_tag, lang)
 
     loc = LOCALES.get(lang, LOCALES['ru'])
-    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
+    await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
+
+@dp.message(Command("analytics"))
+async def cmd_analytics(message: types.Message):
+    summary = get_analytics_summary()
+    await message.answer(summary)
 
 @dp.callback_query(F.data == "mode_change_lang")
 async def choose_lang_menu(callback: types.CallbackQuery):
@@ -588,7 +615,7 @@ async def set_language_action(callback: types.CallbackQuery):
     await callback.answer("✅ Saved!")
 
     loc = LOCALES.get(lang_code, LOCALES['ru'])
-    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code), parse_mode="Markdown")
+    await callback.message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang_code))
 
 @dp.message(Command("grant"))
 async def cmd_grant(message: types.Message):
@@ -612,7 +639,7 @@ async def cmd_grant(message: types.Message):
         except Exception as e:
             logging.warning(f"Не удалось отправить уведомление пользователю {target_id}: {e}")
     else:
-        await message.answer(f"⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)!")
+        await message.answer("⚠️ Ошибка. Укажите ID: `/grant 5062716686` (или `/grant 5062716686 20`)!")
 
 # ----------------------------------------------------------------------
 # 8. МГНОВЕННЫЕ УВЕДОМЛЕНИЯ АДМИНУ И TELEGRAM STARS
@@ -636,10 +663,10 @@ async def notify_admin_payment(callback: types.CallbackQuery):
 
     if admin_id_clean:
         admin_alert = (
-            f"📩 **ЗАЯВКА ОБ ОПЛАТЕ ПО KASPI!**\n\n"
-            f"👤 **Пользователь:** {user_name}\n"
-            f"💬 **Telegram:** {username}\n"
-            f"🆔 **Telegram ID:** `{user_id}`\n\n"
+            f"📩 ЗАЯВКА ОБ ОПЛАТЕ ПО KASPI!\n\n"
+            f"👤 Пользователь: {user_name}\n"
+            f"💬 Telegram: {username}\n"
+            f"🆔 Telegram ID: {user_id}\n\n"
             f"Пользователь сообщил, что оплатил {PRICE_KZT} по Kaspi.\n"
             f"Проверьте чек в Kaspi Pay/переводах и нажмите кнопку ниже:"
         )
@@ -659,7 +686,7 @@ async def admin_one_click_grant(callback: types.CallbackQuery):
     grant_paid_access(target_id, DEFAULT_PAID_TESTS)
 
     await callback.answer("✅ Доступ успешно выдан!")
-    await callback.message.edit_text(f"✅ **Оплата Kaspi подтверждена! Пакет из {DEFAULT_PAID_TESTS} анализов успешно выдан пользователю `{target_id}`.**")
+    await callback.message.edit_text(f"✅ Оплата Kaspi подтверждена! Пакет из {DEFAULT_PAID_TESTS} анализов успешно выдан пользователю {target_id}.")
 
     lang = get_user_language(target_id)
     loc = LOCALES.get(lang, LOCALES['ru'])
@@ -713,12 +740,12 @@ async def process_successful_payment(message: types.Message):
 
     if admin_id_clean:
         admin_stars_alert = (
-            f"⭐️ **НОВАЯ ОПЛАТА TELEGRAM STARS!**\n\n"
-            f"👤 **Пользователь:** {user_name}\n"
-            f"💬 **Telegram:** {username}\n"
-            f"🆔 **Telegram ID:** `{user_id}`\n"
-            f"💎 **Сумма:** {PRICE_STARS} Telegram Stars (≈2 500 ₸)\n\n"
-            f"✅ **Пакет из {DEFAULT_PAID_TESTS} анализов начислен автоматически!**"
+            f"⭐️ НОВАЯ ОПЛАТА TELEGRAM STARS!\n\n"
+            f"👤 Пользователь: {user_name}\n"
+            f"💬 Telegram: {username}\n"
+            f"🆔 Telegram ID: {user_id}\n"
+            f"💎 Сумма: {PRICE_STARS} Telegram Stars (≈2 500 ₸)\n\n"
+            f"✅ Пакет из {DEFAULT_PAID_TESTS} анализов начислен автоматически!"
         )
         try:
             await bot.send_message(chat_id=admin_id_clean, text=admin_stars_alert)
@@ -845,7 +872,7 @@ async def process_niche(message: types.Message, state: FSMContext):
         return
 
     wait_msg = await message.answer(loc['niche_wait'])
-    prompt = f"Ты — тренд-аналитик. {loc['lang_instruction']} Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
+    prompt = f"Ты — тренд-аналитик. {loc['lang_instruction']} Не используй **, #, ###, ---, эмодзи, | и английский в скобках.\n\nВВОДНЫЕ ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:\n{params}"
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
@@ -885,14 +912,14 @@ async def process_custdev(message: types.Message, state: FSMContext):
         f"КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО задавать пользователю встречные, уточняющие или опросные вопросы! "
         f"НЕ СПРАШИВАЙ про стадию проекта, аудиторию или гипотезы!\n"
         f"Сразу сгенерируй готовый финальный сценарий из 6 вопросов, которые основатель бизнеса должен задать своим клиентам.\n"
-        f"Не используй **, ###, ---, эмодзи, | и английский в скобках.\n\n"
+        f"Не используй **, #, ###, ---, эмодзи, | и английский в скобках.\n\n"
         f"ПРОДУКТ ПОЛЬЗОВАТЕЛЯ:\n{topic}"
     )
     report_text = await asyncio.to_thread(call_groq_api, prompt)
     record_test_completion(user_id)
     await wait_msg.delete()
 
-    bot2_url = "https://" + "t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
+    bot2_url = "https://t.me/" + BOT2_USERNAME + "?start=from_bot1_" + lang
     custdev_kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=loc['btn_bot2_link'], url=bot2_url)]
     ])
@@ -905,7 +932,7 @@ async def fallback_handler(message: types.Message, state: FSMContext):
     if current_state is None:
         lang = get_user_language(message.from_user.id)
         loc = LOCALES.get(lang, LOCALES['ru'])
-        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang), parse_mode="Markdown")
+        await message.answer(loc['welcome'], reply_markup=get_main_keyboard(lang))
 
 # ----------------------------------------------------------------------
 # 10. ЗАПУСК
@@ -915,7 +942,7 @@ async def main():
     init_db()
     try:
         await bot.delete_webhook(drop_pending_updates=True)
-        print("🚀 Бот-Аналитик спроса запущен (Версия 2.1 - v19 Instant Script & Positive Gift UX)!")
+        print("🚀 Бот-Аналитик спроса запущен (Версия 3.0 Сквозная Аналитика)!")
         await dp.start_polling(bot)
     finally:
         await bot.session.close()
